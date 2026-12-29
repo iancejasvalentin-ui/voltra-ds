@@ -5,9 +5,182 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "voltra_ds_state_v1";
-  const USERS_KEY = "voltra_ds_users_v1";
-  const SESSION_KEY = "voltra_ds_session_v1";
+  const STORAGE_KEY_PREFIX = "voltra_ds_cart_v2_";
+  const USERS_KEY = "voltra_ds_users_v2";
+  const SESSION_KEY = "voltra_ds_session_v2";
+  const LOCKOUT_KEY = "voltra_ds_lockout_v2";
+  const MAX_FAILED_LOGINS = 5;
+  const LOCKOUT_MS = 60 * 1000;
+  const SAFE_WA_NUMBER = /^\d{10,15}$/.test(WHATSAPP_NUMBER) ? WHATSAPP_NUMBER : "";
+
+  /* Security & Sanitization Helpers */
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function sanitizeWaText(value, maxLen = 60) {
+    return String(value ?? "")
+      .replace(/[\r\n\t\x00-\x1F\x7F]/g, " ")
+      .replace(/[*_~`]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function safeHttpsUrl(url) {
+    try {
+      const parsed = new URL(String(url));
+      return parsed.protocol === "https:" ? parsed.href : "#";
+    } catch {
+      return "#";
+    }
+  }
+
+  function userKeyHash(email) {
+    const str = String(email || "guest").trim().toLowerCase();
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function getCartStorageKey(user) {
+    return user && user.email
+      ? `${STORAGE_KEY_PREFIX}u_${userKeyHash(user.email)}`
+      : `${STORAGE_KEY_PREFIX}guest`;
+  }
+
+  function generateOrderCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = new Uint8Array(6);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let code = "";
+    for (let i = 0; i < bytes.length; i++) code += alphabet[bytes[i] % alphabet.length];
+    return `VDS-${code}`;
+  }
+
+  function computeCartChecksum(items) {
+    const canonical = items
+      .map((entry) => {
+        const s = getServiceById(entry.id);
+        const p = s.plans[entry.planIndex];
+        return `${s.id}:${entry.planIndex}:${p.priceArs}`;
+      })
+      .sort()
+      .join("|");
+    let h = 5381;
+    for (let i = 0; i < canonical.length; i++) {
+      h = (Math.imul(h, 33) ^ canonical.charCodeAt(i)) >>> 0;
+    }
+    return h.toString(16).toUpperCase().padStart(8, "0").slice(-4);
+  }
+
+  function sanitizeCombo(rawCombo) {
+    if (!Array.isArray(rawCombo)) return [];
+    const seen = new Set();
+    const clean = [];
+    for (const item of rawCombo) {
+      if (!item || typeof item !== "object") continue;
+      const service = SERVICES.find((s) => s.id === item.id);
+      if (!service || seen.has(service.id)) continue;
+      const idx = Number.isInteger(item.planIndex)
+        ? Math.max(0, Math.min(item.planIndex, service.plans.length - 1))
+        : 0;
+      seen.add(service.id);
+      clean.push({ id: service.id, planIndex: idx });
+    }
+    return clean;
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    }
+    return out;
+  }
+
+  async function hashPassword(password, existingSaltHex = null) {
+    const saltBytes = existingSaltHex
+      ? hexToBytes(existingSaltHex)
+      : window.crypto.getRandomValues(new Uint8Array(16));
+    const enc = new TextEncoder();
+    const keyMaterial = await window.crypto.subtle.importKey(
+      "raw",
+      enc.encode(password),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+    const derived = await window.crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" },
+      keyMaterial,
+      256
+    );
+    return {
+      salt: bytesToHex(saltBytes),
+      hash: bytesToHex(new Uint8Array(derived)),
+    };
+  }
+
+  function timingSafeEqual(a, b) {
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function getLockoutState() {
+    try {
+      const raw = localStorage.getItem(LOCKOUT_KEY);
+      if (!raw) return { attempts: 0, until: 0 };
+      const parsed = JSON.parse(raw);
+      return {
+        attempts: Number.isInteger(parsed.attempts) ? parsed.attempts : 0,
+        until: Number.isFinite(parsed.until) ? parsed.until : 0,
+      };
+    } catch {
+      return { attempts: 0, until: 0 };
+    }
+  }
+
+  function recordFailedAttempt() {
+    const lock = getLockoutState();
+    const nextAttempts = lock.attempts + 1;
+    const next =
+      nextAttempts >= MAX_FAILED_LOGINS
+        ? { attempts: 0, until: Date.now() + LOCKOUT_MS }
+        : { attempts: nextAttempts, until: 0 };
+    try {
+      localStorage.setItem(LOCKOUT_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+    return next;
+  }
+
+  function clearLockout() {
+    try {
+      localStorage.removeItem(LOCKOUT_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
   const defaultState = {
     filter: "all",
@@ -16,6 +189,7 @@
     currency: "ARS",
     compareOnlyCombo: false,
     budgetArs: 25000,
+    orderCode: generateOrderCode(),
     combo: [
       { id: "flow", planIndex: 1 },
       { id: "netflix", planIndex: 0 },
@@ -23,8 +197,8 @@
     ],
   };
 
-  let state = loadState();
   let currentUser = loadSession();
+  let state = loadState(currentUser);
 
   /* DOM References */
   const header = document.getElementById("site-header");
@@ -118,35 +292,44 @@
   const statServices = document.getElementById("stat-services");
   const statPlans = document.getElementById("stat-plans");
 
-  /* Persistence Helpers */
-  function loadState() {
+  /* Persistence Helpers (isolated per user so orders never mix) */
+  function loadState(user = currentUser) {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(defaultState);
+      const key = getCartStorageKey(user);
+      const raw = localStorage.getItem(key);
+      if (!raw) {
+        const fresh = structuredClone(defaultState);
+        fresh.orderCode = generateOrderCode();
+        fresh.combo = user ? [] : sanitizeCombo(defaultState.combo);
+        return fresh;
+      }
       const parsed = JSON.parse(raw);
+      const validSort = ["featured", "price-asc", "price-desc", "rating-desc", "screens-desc"];
       return {
-        ...defaultState,
-        ...parsed,
-        combo: Array.isArray(parsed.combo)
-          ? parsed.combo.filter((item) => SERVICES.some((s) => s.id === item.id))
-          : defaultState.combo,
+        filter: ["all", "video", "live", "music", "4k"].includes(parsed.filter) ? parsed.filter : "all",
+        search: typeof parsed.search === "string" ? parsed.search.slice(0, 80) : "",
+        sort: validSort.includes(parsed.sort) ? parsed.sort : "featured",
+        currency: parsed.currency === "USD" ? "USD" : "ARS",
+        compareOnlyCombo: Boolean(parsed.compareOnlyCombo),
+        budgetArs: Number.isFinite(parsed.budgetArs) ? Math.min(Math.max(parsed.budgetArs, 5000), 100000) : 25000,
+        orderCode: /^VDS-[A-Z0-9]{6}$/.test(parsed.orderCode) ? parsed.orderCode : generateOrderCode(),
+        combo: sanitizeCombo(parsed.combo),
       };
     } catch {
-      return structuredClone(defaultState);
+      const fresh = structuredClone(defaultState);
+      fresh.orderCode = generateOrderCode();
+      return fresh;
     }
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (currentUser) {
-        const users = loadUsers();
-        const idx = users.findIndex((u) => u.email === currentUser.email);
-        if (idx >= 0) {
-          users[idx].savedCombo = state.combo;
-          saveUsers(users);
-        }
-      }
+      const key = getCartStorageKey(currentUser);
+      const safeToStore = {
+        ...state,
+        combo: sanitizeCombo(state.combo),
+      };
+      localStorage.setItem(key, JSON.stringify(safeToStore));
     } catch {
       // Ignore storage errors
     }
@@ -155,7 +338,10 @@
   function loadUsers() {
     try {
       const raw = localStorage.getItem(USERS_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((u) => u && typeof u.email === "string" && typeof u.passwordHash === "string" && typeof u.salt === "string")
+        : [];
     } catch {
       return [];
     }
@@ -173,55 +359,76 @@
     try {
       const raw =
         localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.email !== "string" || typeof parsed.name !== "string") return null;
+      return {
+        name: sanitizeWaText(parsed.name, 60),
+        email: parsed.email.trim().toLowerCase().slice(0, 100),
+        phone: sanitizeWaText(parsed.phone || "", 24),
+        isDemo: Boolean(parsed.isDemo),
+      };
     } catch {
       return null;
     }
   }
 
   function saveSession(user, remember = true) {
-    currentUser = user;
+    currentUser = user
+      ? {
+          name: sanitizeWaText(user.name, 60),
+          email: String(user.email || "").trim().toLowerCase().slice(0, 100),
+          phone: sanitizeWaText(user.phone || "", 24),
+          isDemo: Boolean(user.isDemo),
+        }
+      : null;
     try {
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
-      if (user) {
+      if (currentUser) {
         const target = remember ? localStorage : sessionStorage;
-        target.setItem(SESSION_KEY, JSON.stringify(user));
+        target.setItem(SESSION_KEY, JSON.stringify(currentUser));
       }
     } catch {
       // Ignore storage errors
     }
   }
 
-  /* WhatsApp Link Builders */
+  /* WhatsApp Link Builders (sanitized, unique order ref, integrity checksum) */
   function buildWhatsAppUrl(message) {
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    if (!SAFE_WA_NUMBER) return "#";
+    return `https://wa.me/${SAFE_WA_NUMBER}?text=${encodeURIComponent(message)}`;
   }
 
   function getGreetingPrefix() {
-    return currentUser ? `Hola ${BRAND_NAME}, soy ${currentUser.name}. ` : `Hola ${BRAND_NAME}! `;
+    return currentUser
+      ? `Hola ${BRAND_NAME}, soy ${sanitizeWaText(currentUser.name, 40)}. `
+      : `Hola ${BRAND_NAME}! `;
   }
 
   function getComboMessage() {
-    if (state.combo.length === 0) {
+    const cleanItems = sanitizeCombo(state.combo);
+    if (cleanItems.length === 0) {
       return `${getGreetingPrefix()}Quería consultar por los planes y combos disponibles (Flow TV Full, Netflix, Disney+, Prime Video, etc.).`;
     }
 
     let totalArs = 0;
     const lines = [`${getGreetingPrefix()}Quiero confirmar mi pedido en ${BRAND_NAME}:`];
+    lines.push(`Pedido: ${state.orderCode}`);
     lines.push("");
     lines.push("🛒 *Mi carrito:*");
-    state.combo.forEach((entry, i) => {
+    cleanItems.forEach((entry, i) => {
       const s = getServiceById(entry.id);
-      const safeIdx = Math.min(entry.planIndex, s.plans.length - 1);
-      const plan = s.plans[safeIdx];
+      const plan = s.plans[entry.planIndex];
       totalArs += plan.priceArs;
       const period = plan.period || "/mes";
       const screens = plan.screens === 1 ? "1 pantalla" : `${plan.screens} disp.`;
       lines.push(`${i + 1}. *${s.name}* — ${plan.name} (${screens}): ${formatMoney(plan.priceArs)}${period}`);
     });
+    const checksum = computeCartChecksum(cleanItems);
     lines.push("");
     lines.push(`*Total del carrito:* ${formatMoney(totalArs)}`);
+    lines.push(`Código de verificación: #${checksum}`);
     lines.push("Activación por WhatsApp. ¿Cómo coordinamos el pago?");
     return lines.join("\n");
   }
@@ -742,7 +949,7 @@
           <a href="${waServiceUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
             Activar por WhatsApp
           </a>
-          <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+          <a href="${safeHttpsUrl(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
             Web oficial ↗
           </a>
         </div>
@@ -800,17 +1007,18 @@
       : currentUser.email;
 
     let totalArs = 0;
-    const names = state.combo.map((entry) => {
+    const cleanItems = sanitizeCombo(state.combo);
+    const names = cleanItems.map((entry) => {
       const s = getServiceById(entry.id);
-      const safeIdx = Math.min(entry.planIndex, s.plans.length - 1);
-      totalArs += s.plans[safeIdx].priceArs;
-      return `${s.name} (${s.plans[safeIdx].name})`;
+      const plan = s.plans[entry.planIndex];
+      totalArs += plan.priceArs;
+      return `${escapeHtml(s.name)} (${escapeHtml(plan.name)})`;
     });
 
     accountSummaryBox.innerHTML =
       names.length > 0
-        ? `<div><strong>Combo guardado (${names.length}):</strong></div><div style="margin-top:0.35rem;">${names.join(", ")}</div><div style="margin-top:0.55rem;">Total estimado: <strong>${formatMoney(totalArs)}/mes</strong></div>`
-        : `Todavía no guardaste servicios en tu combo.`;
+        ? `<div><strong>Carrito aislado de tu cuenta (${names.length}):</strong></div><div style="margin-top:0.35rem;">${names.join(", ")}</div><div style="margin-top:0.55rem;">Pedido: <strong>${escapeHtml(state.orderCode)}</strong> · Total: <strong>${escapeHtml(formatMoney(totalArs))}</strong></div>`
+        : `Todavía no guardaste servicios en tu carrito personal.`;
 
     userDropdown.hidden = true;
     userMenuBtn.setAttribute("aria-expanded", "false");
@@ -829,10 +1037,12 @@
   }
 
   function handleLogout() {
+    saveState();
     saveSession(null);
-    renderAuth();
+    state = loadState(null);
+    renderAll();
     closeAccountModal();
-    showToast("Cerraste sesión correctamente.");
+    showToast("Cerraste sesión. Tu carrito quedó resguardado por separado.");
   }
 
   /* Drawer */
@@ -898,10 +1108,14 @@
   function openComboWhatsApp() {
     const msg = getComboMessage();
     const url = buildWhatsAppUrl(msg);
+    if (url === "#") {
+      showToast("Configurá un número de WhatsApp válido.");
+      return;
+    }
     window.open(url, "_blank", "noopener,noreferrer");
     showToast(
       state.combo.length > 0
-        ? "Abriendo WhatsApp con tu carrito listo para enviar."
+        ? `Abriendo WhatsApp (${state.orderCode}) con tu carrito listo.`
         : "Abriendo WhatsApp para consultar.",
       "success"
     );
@@ -1143,78 +1357,95 @@
   });
 
   demoLoginBtn.addEventListener("click", () => {
+    saveState();
     const demoUser = {
       name: "Cliente Demo",
       email: "demo@voltrads.com",
-      phone: "+54 9 11 0000-0000",
+      phone: "",
+      isDemo: true,
     };
     saveSession(demoUser, true);
-    renderAuth();
+    state = loadState(demoUser);
+    renderAll();
     closeAuthModal();
-    showToast("Ingresaste como Cliente Demo.", "success");
+    showToast("Ingresaste como Cliente Demo (carrito aislado).", "success");
   });
 
-  loginForm.addEventListener("submit", (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginError.hidden = true;
-    const email = document.getElementById("login-email").value.trim().toLowerCase();
+
+    const lock = getLockoutState();
+    if (lock.until > Date.now()) {
+      const secs = Math.ceil((lock.until - Date.now()) / 1000);
+      showFormError(loginError, `Demasiados intentos fallidos. Esperá ${secs} segundos.`);
+      return;
+    }
+
+    const email = document.getElementById("login-email").value.trim().toLowerCase().slice(0, 100);
     const pass = document.getElementById("login-password").value;
     const remember = document.getElementById("login-remember").checked;
 
-    if (!email || !email.includes("@")) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showFormError(loginError, "Ingresá un correo electrónico válido.");
       return;
     }
-    if (pass.length < 4) {
-      showFormError(loginError, "Ingresá tu contraseña (mínimo 4 caracteres).");
+    if (pass.length < 6 || pass.length > 128) {
+      showFormError(loginError, "Ingresá tu contraseña (mínimo 6 caracteres).");
       return;
     }
 
     const users = loadUsers();
     const found = users.find((u) => u.email === email);
-    if (found && found.password !== pass) {
-      showFormError(loginError, "Contraseña incorrecta para ese correo.");
+    if (!found) {
+      const next = recordFailedAttempt();
+      const extra = next.until > Date.now() ? " Bloqueo temporal de 60 segundos." : "";
+      showFormError(loginError, `Cuenta no encontrada o contraseña incorrecta.${extra}`);
       return;
     }
 
-    const sessionUser = found
-      ? { name: found.name, email: found.email, phone: found.phone || "" }
-      : {
-          name: email.split("@")[0].replace(/[._-]+/g, " "),
-          email,
-          phone: "",
-        };
-
-    if (found && Array.isArray(found.savedCombo) && found.savedCombo.length > 0) {
-      state.combo = found.savedCombo.filter((item) => SERVICES.some((s) => s.id === item.id));
-      saveState();
+    const computed = await hashPassword(pass, found.salt);
+    if (!timingSafeEqual(computed.hash, found.passwordHash)) {
+      const next = recordFailedAttempt();
+      const extra = next.until > Date.now() ? " Bloqueo temporal de 60 segundos." : "";
+      showFormError(loginError, `Cuenta no encontrada o contraseña incorrecta.${extra}`);
+      return;
     }
 
+    clearLockout();
+    saveState();
+    const sessionUser = {
+      name: found.name,
+      email: found.email,
+      phone: found.phone || "",
+      isDemo: false,
+    };
     saveSession(sessionUser, remember);
+    state = loadState(sessionUser);
     loginForm.reset();
     renderAll();
     closeAuthModal();
     showToast(`¡Hola, ${sessionUser.name}!`, "success");
   });
 
-  registerForm.addEventListener("submit", (e) => {
+  registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     registerError.hidden = true;
-    const name = document.getElementById("reg-name").value.trim();
-    const email = document.getElementById("reg-email").value.trim().toLowerCase();
-    const phone = document.getElementById("reg-phone").value.trim();
+    const name = sanitizeWaText(document.getElementById("reg-name").value, 60);
+    const email = document.getElementById("reg-email").value.trim().toLowerCase().slice(0, 100);
+    const phone = sanitizeWaText(document.getElementById("reg-phone").value, 24);
     const pass = document.getElementById("reg-password").value;
 
     if (name.length < 2) {
       showFormError(registerError, "Ingresá tu nombre completo.");
       return;
     }
-    if (!email || !email.includes("@")) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showFormError(registerError, "Ingresá un correo electrónico válido.");
       return;
     }
-    if (pass.length < 6) {
-      showFormError(registerError, "La contraseña debe tener al menos 6 caracteres.");
+    if (pass.length < 6 || pass.length > 128) {
+      showFormError(registerError, "La contraseña debe tener entre 6 y 128 caracteres.");
       return;
     }
 
@@ -1224,10 +1455,21 @@
       return;
     }
 
-    const newUser = { name, email, phone, password: pass, savedCombo: state.combo };
+    const guestCombo = sanitizeCombo(state.combo);
+    const { salt, hash } = await hashPassword(pass);
+    const newUser = { name, email, phone, salt, passwordHash: hash };
     users.push(newUser);
     saveUsers(users);
-    saveSession({ name, email, phone }, true);
+
+    const sessionUser = { name, email, phone, isDemo: false };
+    saveSession(sessionUser, true);
+    state = {
+      ...loadState(sessionUser),
+      combo: guestCombo,
+      orderCode: generateOrderCode(),
+    };
+    saveState();
+
     registerForm.reset();
     renderAll();
     closeAuthModal();
