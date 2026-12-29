@@ -5,7 +5,7 @@
    ========================================================= */
 
 const BRAND_NAME = "Voltra DS";
-const WHATSAPP_NUMBER = "5491100000000"; // Reemplazá por tu número real de WhatsApp Business
+const WHATSAPP_NUMBER = "5491178274790"; // Número oficial de WhatsApp Business Voltra DS
 const INSTAGRAM_URL = "https://www.instagram.com/somosveltriads/";
 const INSTAGRAM_HANDLE = "@somosveltriads";
 
