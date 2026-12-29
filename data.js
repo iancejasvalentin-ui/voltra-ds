@@ -464,3 +464,19 @@ const PRESET_COMBOS = {
     ],
   },
 };
+
+/* Freeze catalog & pricing so scripts/console cannot mutate prices at runtime */
+function deepFreeze(obj) {
+  if (obj && typeof obj === "object" && !Object.isFrozen(obj)) {
+    Object.freeze(obj);
+    Object.getOwnPropertyNames(obj).forEach((key) => {
+      deepFreeze(obj[key]);
+    });
+  }
+  return obj;
+}
+
+deepFreeze(CATEGORY_LABELS);
+deepFreeze(SERVICE_LOGOS);
+deepFreeze(SERVICES);
+deepFreeze(PRESET_COMBOS);
