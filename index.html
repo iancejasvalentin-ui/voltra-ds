@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Voltra DS — Servicios digitales de streaming en Argentina: Netflix, Prime Video, Flow, Disney+, Max, Paramount+, Spotify y más. Armá tu combo, iniciá sesión y consultá por WhatsApp." />
+  <title>Voltra DS — Servicios Digitales &amp; Streaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-1" aria-hidden="true"></div>
+  <div class="ambient ambient-2" aria-hidden="true"></div>
+  <div class="ambient ambient-3" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" aria-label="Voltra DS inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <path d="M13 2.5L4.5 13.5H11l-1 8 9.5-11.5H13l0-7.5z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text">Voltra <span>DS</span></span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Navegación principal">
+        <a href="#catalogo">Servicios</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#combo">Mi Combo</a>
+        <a href="#comparativa">Comparativa</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="combo-fab-btn" id="open-combo-btn" aria-label="Abrir resumen de mi combo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="combo-btn-label">Mi Combo</span>
+          <span class="combo-badge" id="header-combo-count">0</span>
+        </button>
+
+        <!-- Auth Button (logged out) -->
+        <button type="button" class="auth-btn" id="open-auth-btn" aria-label="Iniciar sesión">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="auth-btn-label">Ingresar</span>
+        </button>
+
+        <!-- User Pill (logged in) -->
+        <div class="user-menu-wrap" id="user-menu-wrap" hidden>
+          <button type="button" class="user-pill" id="user-menu-btn" aria-haspopup="true" aria-expanded="false">
+            <span class="user-avatar" id="user-avatar">V</span>
+            <span class="user-name-label" id="user-name-label">Usuario</span>
+          </button>
+          <div class="user-dropdown" id="user-dropdown" role="menu" hidden>
+            <div class="user-dropdown-head">
+              <strong id="dropdown-user-name">Usuario</strong>
+              <small id="dropdown-user-email">usuario@voltrads.com</small>
+            </div>
+            <button type="button" class="dropdown-item" id="open-account-btn" role="menuitem">
+              Mi cuenta y combo guardado
+            </button>
+            <a href="#combo" class="dropdown-item" id="dropdown-goto-combo" role="menuitem">
+              Ir a la calculadora
+            </a>
+            <button type="button" class="dropdown-item dropdown-danger" id="logout-btn" role="menuitem">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="dot"></span>
+            Voltra DS · Servicios digitales en Argentina
+          </div>
+          <h1>
+            Todo tu entretenimiento con
+            <span class="gradient-text">Voltra DS</span>
+          </h1>
+          <p class="hero-subtitle">
+            Netflix, Prime Video, Flow, Disney+, Max, Spotify y más en un solo lugar. Compará planes, armá tu combo mensual y coordiná tu consulta al instante por WhatsApp.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#catalogo" class="btn btn-primary">
+              Explorar servicios
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#" class="btn btn-whatsapp" id="hero-wa-btn" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+              </svg>
+              Consultar por WhatsApp
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong id="stat-services">9</strong>
+              <span>Plataformas</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <strong id="stat-plans">13</strong>
+              <span>Planes comparados</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <strong>24/7</strong>
+              <span>Atención WhatsApp</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Vista previa de plataformas populares">
+          <div class="preview-stack">
+            <article class="preview-card preview-flow preview-flow-main">
+              <div class="preview-head">
+                <span class="preview-logo logo-svg" data-logo-id="flow" style="--brand-color: #00d2a0;">F</span>
+                <div>
+                  <h3>Flow TV Full</h3>
+                  <small>Pack Fútbol incluido</small>
+                </div>
+                <span class="pill-mini pill-principal">★ PRINCIPAL</span>
+              </div>
+              <div class="preview-tags">
+                <span>1, 3 y 6 meses</span>
+                <span>Hasta 4 disp.</span>
+              </div>
+            </article>
+
+            <article class="preview-card preview-netflix">
+              <div class="preview-head">
+                <span class="preview-logo logo-svg" data-logo-id="netflix" style="--brand-color: #e50914;">N</span>
+                <div>
+                  <h3>Netflix</h3>
+                  <small>Series, películas y juegos</small>
+                </div>
+                <span class="pill-mini">4K HDR</span>
+              </div>
+              <div class="preview-tags">
+                <span>Originales globales</span>
+                <span>Sin anuncios</span>
+              </div>
+            </article>
+
+            <article class="preview-card preview-prime">
+              <div class="preview-head">
+                <span class="preview-logo logo-svg" data-logo-id="prime" style="--brand-color: #00a8e1;">P</span>
+                <div>
+                  <h3>Prime Video</h3>
+                  <small>Cine, series y Amazon</small>
+                </div>
+                <span class="pill-mini">4K UHD</span>
+              </div>
+              <div class="preview-tags">
+                <span>Mejor relación precio</span>
+                <span>Watch Party</span>
+              </div>
+            </article>
+
+            <article class="preview-card preview-disney">
+              <div class="preview-head">
+                <span class="preview-logo logo-svg" data-logo-id="disney" style="--brand-color: #38bdf8;">D+</span>
+                <div>
+                  <h3>Disney+</h3>
+                  <small>Disney, Star y ESPN</small>
+                </div>
+                <span class="pill-mini pill-live">DEPORTES</span>
+              </div>
+              <div class="preview-tags">
+                <span>Fórmula 1 y fútbol</span>
+                <span>Marvel y Pixar</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Benefits Strip -->
+    <section class="trust-strip" aria-label="Beneficios de Voltra DS">
+      <div class="container trust-grid">
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">⚡</div>
+          <div>
+            <strong>Activación por WhatsApp</strong>
+            <span>Disponible para todos los servicios.</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">📺</div>
+          <div>
+            <strong>Multi-dispositivo</strong>
+            <span>Smart TV, celular, tablet, PC y consolas.</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">🧩</div>
+          <div>
+            <strong>Combos a medida</strong>
+            <span>Combiná TV en vivo, cine, series y música.</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon" aria-hidden="true">🔒</div>
+          <div>
+            <strong>Cuenta personal</strong>
+            <span>Guardá tu combo favorito al iniciar sesión.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Service Spotlight: Flow TV Full -->
+    <section class="spotlight-section" id="flow-principal" aria-label="Servicio principal Flow TV Full">
+      <div class="container">
+        <div class="spotlight-card">
+          <div class="spotlight-content">
+            <span class="spotlight-badge">★ Servicio principal de Voltra DS</span>
+            <h2>Flow TV Full <span class="spotlight-accent">+ Pack Fútbol incluido</span></h2>
+            <p class="spotlight-desc">
+              Más de 100 canales en vivo, todo el fútbol argentino, deportes, series y cine on demand. Activación rápida por WhatsApp y, <strong>a partir de 3 meses, hasta 4 dispositivos disponibles</strong>.
+            </p>
+            <div class="spotlight-chips">
+              <span class="chip chip-accent">TV en vivo (+100 canales)</span>
+              <span class="chip chip-sports">Pack Fútbol incluido</span>
+              <span class="chip">Hasta 4 dispositivos</span>
+              <span class="chip chip-wa">Activación por WhatsApp</span>
+            </div>
+            <div class="spotlight-actions">
+              <a href="#" class="btn btn-whatsapp" id="spotlight-wa-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+                </svg>
+                Activar Flow TV Full
+              </a>
+              <button type="button" class="btn btn-secondary" data-action="details" data-id="flow">
+                Ver detalle completo
+              </button>
+            </div>
+          </div>
+
+          <div class="spotlight-plans" id="spotlight-plans" aria-label="Planes de Flow TV Full"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section class="section" id="catalogo">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Catálogo Voltra DS</span>
+            <h2>Explorá los servicios digitales</h2>
+            <p class="section-desc">
+              Filtrá por categoría, buscá por contenido o elegí cómo mostrar los precios referenciales.
+            </p>
+          </div>
+
+          <div class="pricing-controls" aria-label="Opciones de visualización de precios">
+            <div class="segmented" role="group" aria-label="Moneda">
+              <button type="button" class="seg-btn active" data-currency="ARS">ARS $</button>
+              <button type="button" class="seg-btn" data-currency="USD">USD</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="search-input" placeholder="Buscá Netflix, Flow, fútbol, Apple TV, 4K, música..." aria-label="Buscar servicios digitales" />
+            <button type="button" class="clear-search" id="clear-search" aria-label="Limpiar búsqueda" hidden>&times;</button>
+          </div>
+
+          <div class="sort-box">
+            <label for="sort-select">Ordenar:</label>
+            <select id="sort-select">
+              <option value="featured">Destacados</option>
+              <option value="price-asc">Menor precio base</option>
+              <option value="price-desc">Mayor precio base</option>
+              <option value="rating-desc">Mejor calificación</option>
+              <option value="screens-desc">Más pantallas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Filtrar por categoría">
+          <button type="button" class="pill active" data-filter="all" role="tab" aria-selected="true">Todos</button>
+          <button type="button" class="pill" data-filter="video" role="tab" aria-selected="false">Películas y Series</button>
+          <button type="button" class="pill" data-filter="live" role="tab" aria-selected="false">TV en Vivo y Deportes</button>
+          <button type="button" class="pill" data-filter="music" role="tab" aria-selected="false">Música</button>
+          <button type="button" class="pill" data-filter="4k" role="tab" aria-selected="false">Calidad 4K</button>
+        </div>
+
+        <div class="results-meta">
+          <span id="results-count">Mostrando 9 servicios</span>
+          <span class="disclaimer-inline">* Precios referenciales orientativos. Consultá disponibilidad y promociones por WhatsApp.</span>
+        </div>
+
+        <div class="services-grid" id="services-grid"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">🔎</div>
+          <h3>No encontramos plataformas para esa búsqueda</h3>
+          <p>Probá con otro término como "Flow", "deportes", "4K" o restablecé los filtros.</p>
+          <button type="button" class="btn btn-secondary" id="reset-filters-btn">Ver todos los servicios</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section section-alt" id="como-funciona">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-kicker">Simple y rápido</span>
+          <h2>¿Cómo funciona Voltra DS?</h2>
+          <p class="section-desc">
+            En tres pasos elegís tus plataformas, armás tu presupuesto y nos escribís directo con tu combo listo.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Elegí tus servicios</h3>
+            <p>Explorá Netflix, Prime Video, Flow, Disney+, Max, Spotify y compará planes, pantallas y calidad 4K.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>Armá tu combo</h3>
+            <p>Usá la calculadora mensual o elegí un pack sugerido. Si iniciás sesión, tu combo queda guardado en tu cuenta.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>Activá por WhatsApp</h3>
+            <p>Todos los servicios se activan por WhatsApp: enviás tu pedido en un clic y coordinamos la activación al instante.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Combo Calculator -->
+    <section class="section" id="combo">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Calculadora interactiva</span>
+            <h2>Armá tu combo ideal</h2>
+            <p class="section-desc">
+              Elegí un pack rápido o sumá tus plataformas favoritas desde el catálogo para calcular tu gasto mensual y anual.
+            </p>
+          </div>
+          <div class="preset-buttons" id="preset-buttons" aria-label="Combos sugeridos">
+            <button type="button" class="preset-btn" data-preset="cine">Pack Cinéfilo</button>
+            <button type="button" class="preset-btn" data-preset="familia">Familia + Deportes</button>
+            <button type="button" class="preset-btn" data-preset="ahorro">Pack Ahorro</button>
+            <button type="button" class="preset-btn" data-preset="musica">Entretenimiento Total</button>
+          </div>
+        </div>
+
+        <div class="combo-layout">
+          <div class="combo-list-card">
+            <div class="card-top-bar">
+              <h3>Servicios en tu combo</h3>
+              <button type="button" class="link-btn" id="clear-combo-btn">Vaciar todo</button>
+            </div>
+            <div id="combo-items" class="combo-items"></div>
+          </div>
+
+          <aside class="combo-summary-card" aria-label="Resumen de costos">
+            <div class="summary-header">
+              <span>Total mensual estimado</span>
+              <strong class="summary-total" id="summary-monthly">$0</strong>
+              <small id="summary-annual">Equivale a $0 por año</small>
+            </div>
+
+            <div class="budget-block">
+              <div class="budget-head">
+                <label for="budget-slider">Tu presupuesto mensual</label>
+                <strong id="budget-value">$25.000</strong>
+              </div>
+              <input type="range" id="budget-slider" min="5000" max="100000" step="1000" value="25000" />
+              <div class="budget-bar">
+                <div class="budget-fill" id="budget-fill"></div>
+              </div>
+              <p class="budget-status" id="budget-status">Agregá servicios para ver cómo venís con tu presupuesto.</p>
+            </div>
+
+            <div class="summary-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Servicios</span>
+                <strong id="metric-count">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Pantallas máx.</span>
+                <strong id="metric-screens">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Calidad máx.</span>
+                <strong id="metric-quality">—</strong>
+              </div>
+            </div>
+
+            <div class="breakdown-block">
+              <h4>Distribución por categoría</h4>
+              <div id="category-breakdown" class="breakdown-bars"></div>
+            </div>
+
+            <div class="wa-preview-box">
+              <div class="wa-preview-head">
+                <span>Mensaje listo para WhatsApp</span>
+              </div>
+              <pre class="wa-preview-text" id="wa-message-preview"></pre>
+            </div>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-whatsapp btn-full" id="wa-combo-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+                </svg>
+                Enviar carrito por WhatsApp
+              </button>
+              <button type="button" class="btn btn-primary btn-full" id="copy-combo-btn">
+                Copiar resumen de mi combo
+              </button>
+              <a href="#comparativa" class="btn btn-secondary btn-full">
+                Comparar seleccionados
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Table -->
+    <section class="section section-alt" id="comparativa">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Vista lado a lado</span>
+            <h2>Comparativa rápida de plataformas</h2>
+            <p class="section-desc">
+              Revisá de un vistazo precios, pantallas simultáneas, TV en vivo, deportes y resolución máxima.
+            </p>
+          </div>
+
+          <label class="switch-control">
+            <input type="checkbox" id="compare-only-combo" />
+            <span class="switch-track"></span>
+            <span class="switch-label">Solo mi combo</span>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table" id="compare-table">
+            <thead>
+              <tr>
+                <th>Plataforma</th>
+                <th>Plan base</th>
+                <th>Plan superior</th>
+                <th>Resolución máx.</th>
+                <th>Pantallas</th>
+                <th>TV en vivo</th>
+                <th>Deportes</th>
+                <th>Descargas</th>
+                <th>Calificación</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container faq-container">
+        <div class="section-header centered">
+          <span class="section-kicker">Consejos útiles</span>
+          <h2>Preguntas frecuentes</h2>
+          <p class="section-desc">
+            Todo lo que conviene saber antes de contratar o combinar servicios digitales en Voltra DS.
+          </p>
+        </div>
+
+        <div class="faq-list" id="faq-list">
+          <details class="faq-item" open>
+            <summary>¿Qué diferencia hay entre Flow y plataformas como Netflix o Prime Video?</summary>
+            <p>
+              <strong>Flow</strong> combina televisión en vivo (canales de aire, cable, noticias y deportes en directo) con un catálogo on demand y funciones como pausar o volver atrás programas. En cambio, <strong>Netflix</strong> y <strong>Prime Video</strong> se enfocan principalmente en series y películas a demanda, aunque cada vez suman más eventos puntuales en vivo.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>¿Cómo pido o consulto un combo en Voltra DS?</summary>
+            <p>
+              Elegí las plataformas que te interesan desde el catálogo, ajustá el plan en la calculadora y tocá <strong>"Pedir combo por WhatsApp"</strong>. Se abrirá el chat con el resumen listo para responderte rápido con disponibilidad y opciones.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>¿Para qué sirve iniciar sesión en la página?</summary>
+            <p>
+              Al iniciar sesión (en modo demo local en tu navegador) podés guardar tu combo asociado a tu cuenta, ver tu perfil en un clic y enviar tus consultas de WhatsApp con tu nombre incluido automáticamente.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>¿Qué velocidad de internet necesito para ver en 4K UHD?</summary>
+            <p>
+              Para HD (1080p) suelen bastar 5 a 10 Mbps por pantalla. Para disfrutar 4K Ultra HD con HDR de forma estable se recomiendan al menos 25 Mbps reales dedicados por dispositivo, y si hay varias personas conectadas en simultáneo conviene fibra óptica de 100 Mbps o superior.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="cta-banner-section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <span class="section-kicker">Atención personalizada</span>
+            <h2>¿No sabés qué combo te conviene?</h2>
+            <p>Escribinos por WhatsApp y te ayudamos a armar la mejor combinación según lo que mirás y tu presupuesto.</p>
+          </div>
+          <div class="cta-banner-actions">
+            <a href="#" class="btn btn-whatsapp" id="banner-wa-btn" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+              </svg>
+              Hablar por WhatsApp
+            </a>
+            <a href="https://www.instagram.com/somosveltriads/" class="btn btn-instagram" id="banner-ig-btn" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              @somosveltriads
+            </a>
+            <button type="button" class="btn btn-secondary" id="banner-auth-btn">
+              Crear cuenta gratis
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="#inicio" class="brand footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M13 2.5L4.5 13.5H11l-1 8 9.5-11.5H13l0-7.5z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-text">Voltra <span>DS</span></span>
+        </a>
+        <p class="footer-note">
+          Voltra DS — Plataforma de servicios digitales y comparador de streaming en Argentina. Las marcas mencionadas pertenecen a sus respectivos titulares.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Secciones</h4>
+        <a href="#catalogo">Catálogo de servicios</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#combo">Calculadora de combos</a>
+        <a href="#comparativa">Tabla comparativa</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>Contacto y Cuenta</h4>
+        <a href="#" id="footer-wa-link" target="_blank" rel="noopener noreferrer">WhatsApp Voltra DS</a>
+        <a href="https://www.instagram.com/somosveltriads/" id="footer-ig-link" target="_blank" rel="noopener noreferrer">Instagram (@somosveltriads)</a>
+        <a href="#" id="footer-auth-link">Iniciar sesión / Registro</a>
+        <a href="https://www.netflix.com/ar/" target="_blank" rel="noopener noreferrer">Netflix oficial</a>
+        <a href="https://www.flow.com.ar/" target="_blank" rel="noopener noreferrer">Flow oficial</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Voltra DS — Todos los derechos reservados.</span>
+      <span>Precios y planes referenciales sujetos a actualización.</span>
+    </div>
+  </footer>
+
+  <!-- Floating Social Buttons -->
+  <div class="social-floats" aria-label="Redes sociales">
+    <a href="https://www.instagram.com/somosveltriads/" class="ig-float" id="ig-float-btn" target="_blank" rel="noopener noreferrer" aria-label="Seguinos en Instagram @somosveltriads">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+      </svg>
+      <span class="wa-tooltip">@somosveltriads</span>
+    </a>
+
+    <a href="#" class="wa-float" id="wa-float-btn" target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp">
+      <span class="wa-pulse" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+      </svg>
+      <span class="wa-tooltip">¿Dudas? Escribinos</span>
+    </a>
+  </div>
+
+  <!-- Service Detail Modal -->
+  <div class="modal-backdrop" id="service-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar ventana">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="modal-dialog modal-auth">
+      <button type="button" class="modal-close" id="auth-close" aria-label="Cerrar login">&times;</button>
+
+      <div class="auth-header">
+        <span class="brand-mark auth-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <path d="M13 2.5L4.5 13.5H11l-1 8 9.5-11.5H13l0-7.5z" fill="currentColor" />
+          </svg>
+        </span>
+        <h2 id="auth-modal-title">Bienvenido a Voltra DS</h2>
+        <p>Guardá tu combo, gestioná tu cuenta y enviá pedidos más rápido.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Opciones de cuenta">
+        <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Iniciar sesión</button>
+        <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Crear cuenta</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-field">
+          <label for="login-email">Correo electrónico</label>
+          <input type="email" id="login-email" placeholder="tuemail@correo.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Contraseña</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" placeholder="Ingresá tu contraseña" autocomplete="current-password" required />
+            <button type="button" class="toggle-pass" data-toggle-pass="login-password" aria-label="Mostrar u ocultar contraseña">Ver</button>
+          </div>
+        </div>
+
+        <div class="form-row-inline">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="login-remember" checked />
+            <span>Recordarme</span>
+          </label>
+          <button type="button" class="link-btn-accent" id="demo-login-btn">Usar cuenta demo</button>
+        </div>
+
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-full">Iniciar sesión</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form" novalidate hidden>
+        <div class="form-field">
+          <label for="reg-name">Nombre completo</label>
+          <input type="text" id="reg-name" placeholder="Ej: Lucas Fernández" autocomplete="name" required />
+        </div>
+
+        <div class="form-field">
+          <label for="reg-email">Correo electrónico</label>
+          <input type="email" id="reg-email" placeholder="tuemail@correo.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-field">
+          <label for="reg-phone">WhatsApp (opcional)</label>
+          <input type="tel" id="reg-phone" placeholder="Ej: +54 9 11 1234-5678" autocomplete="tel" />
+        </div>
+
+        <div class="form-field">
+          <label for="reg-password">Contraseña</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required />
+            <button type="button" class="toggle-pass" data-toggle-pass="reg-password" aria-label="Mostrar u ocultar contraseña">Ver</button>
+          </div>
+        </div>
+
+        <p class="form-error" id="register-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-full">Crear mi cuenta</button>
+      </form>
+
+      <p class="auth-demo-note">
+        Modo demostración local: tu cuenta se guarda únicamente en este navegador (no se envía a servidores externos).
+      </p>
+    </div>
+  </div>
+
+  <!-- Account Modal (logged in view) -->
+  <div class="modal-backdrop" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
+    <div class="modal-dialog modal-auth">
+      <button type="button" class="modal-close" id="account-close" aria-label="Cerrar mi cuenta">&times;</button>
+      <div class="auth-header">
+        <div class="account-avatar-lg" id="account-avatar-lg">V</div>
+        <h2 id="account-modal-title">Mi cuenta</h2>
+        <p id="account-email-text">usuario@voltrads.com</p>
+      </div>
+
+      <div class="account-summary-box" id="account-summary-box"></div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-whatsapp btn-full" id="account-wa-btn">
+          Enviar mi combo por WhatsApp
+        </button>
+        <button type="button" class="btn btn-secondary btn-full" id="account-logout-btn">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combo Drawer -->
+  <div class="drawer-backdrop" id="combo-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Resumen rápido de tu combo">
+      <div class="drawer-header">
+        <div>
+          <h3>Tu Combo Voltra DS</h3>
+          <small id="drawer-subtitle">0 plataformas seleccionadas</small>
+        </div>
+        <button type="button" class="modal-close" id="drawer-close" aria-label="Cerrar panel">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawer-items"></div>
+      <div class="drawer-footer">
+        <div class="drawer-total-row">
+          <span>Total mensual</span>
+          <strong id="drawer-total">$0</strong>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-whatsapp btn-full" id="drawer-wa-btn">Enviar por WhatsApp</button>
+          <button type="button" class="btn btn-primary btn-full" id="drawer-copy-btn">Copiar resumen</button>
+          <a href="#combo" class="btn btn-secondary btn-full" id="drawer-goto-combo">Ir a la calculadora</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
