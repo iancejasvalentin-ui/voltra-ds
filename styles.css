@@ -4000,6 +4000,62 @@ button {
   text-align: center;
 }
 
+/* Dedicated Cart View (Mi Combo) — mirrors Mayorista view */
+body.cart-view main > :not(#combo) {
+  display: none !important;
+}
+
+body.cart-view #combo {
+  display: block !important;
+  min-height: calc(100vh - var(--header-h));
+  padding-top: 2.2rem;
+  padding-bottom: 4.5rem;
+}
+
+.combo-back-btn {
+  display: none;
+  margin-bottom: 1.25rem;
+}
+
+body.cart-view .combo-back-btn {
+  display: inline-flex;
+}
+
+.combo-fab-btn.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(34, 211, 238, 0.25));
+  border-color: rgba(129, 140, 248, 0.85);
+  color: #fff;
+}
+
+body.cart-view .combo-layout {
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.85fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+body.cart-view .combo-list-card,
+body.cart-view .combo-summary-card {
+  padding: 1.6rem;
+}
+
+body.cart-view .combo-row {
+  padding: 1rem 1.05rem;
+  gap: 0.85rem 1rem;
+}
+
+@media (max-width: 980px) {
+  body.cart-view .combo-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  body.cart-view .combo-list-card,
+  body.cart-view .combo-summary-card {
+    padding: 1.15rem;
+  }
+}
+
 /* Dedicated Mayorista View: hides normal storefront when active */
 body.wholesale-view main > :not(#revendedores) {
   display: none !important;
