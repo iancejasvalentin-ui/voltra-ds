@@ -105,17 +105,29 @@
       });
     });
 
-    return { lines, totalArs };
+    let couponInfo = null;
+    let discountArs = 0;
+    if (window.VoltraCoupon && typeof window.VoltraCoupon.getApplied === "function") {
+      const c = window.VoltraCoupon.getApplied();
+      const d = window.VoltraCoupon.getDiscountArs(totalArs);
+      if (c && d > 0) {
+        couponInfo = c;
+        discountArs = d;
+      }
+    }
+    const finalTotalArs = Math.max(0, totalArs - discountArs);
+
+    return { lines, totalArs, discountArs, finalTotalArs, couponInfo };
   }
 
   function renderPaymentModal() {
-    const { lines, totalArs } = getActiveCartLines();
-    lastTotalArs = totalArs;
+    const { lines, discountArs, finalTotalArs, couponInfo } = getActiveCartLines();
+    lastTotalArs = finalTotalArs;
 
     if (lines.length === 0) {
       summaryEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);">Tu carrito está vacío. Sumá al menos un servicio para ver el total a transferir.</div>`;
     } else {
-      summaryEl.innerHTML = lines
+      const rows = lines
         .map(
           (l) => `
             <div class="pay-summary-row">
@@ -123,11 +135,19 @@
               <strong>$${l.price.toLocaleString("es-AR")}</strong>
             </div>
           `
-        )
-        .join("");
+        );
+      if (couponInfo && discountArs > 0) {
+        rows.push(`
+          <div class="pay-summary-row" style="color:#6ee7b7;">
+            <span>Cupón ${esc(couponInfo.code)} (${esc(couponInfo.label)})</span>
+            <strong>−$${discountArs.toLocaleString("es-AR")}</strong>
+          </div>
+        `);
+      }
+      summaryEl.innerHTML = rows.join("");
     }
 
-    totalEl.textContent = `$${totalArs.toLocaleString("es-AR")}`;
+    totalEl.textContent = `$${finalTotalArs.toLocaleString("es-AR")}`;
 
     if (cfg.alias || cfg.cvu) {
       const parts = [];
@@ -220,7 +240,7 @@
   if (sentWaBtn) {
     sentWaBtn.addEventListener("click", () => {
       if (!SAFE_WA) return;
-      const { lines, totalArs } = getActiveCartLines();
+      const { lines, discountArs, finalTotalArs, couponInfo } = getActiveCartLines();
       const msgLines = [`Hola ${BRAND_NAME}! Quiero pagar mi pedido por *transferencia*:`];
       if (lines.length > 0) {
         msgLines.push("");
@@ -228,8 +248,11 @@
         lines.forEach((l, i) => {
           msgLines.push(`${i + 1}. *${l.label}*: $${l.price.toLocaleString("es-AR")}`);
         });
+        if (couponInfo && discountArs > 0) {
+          msgLines.push(`Cupón *${couponInfo.code}* (${couponInfo.label}): −$${discountArs.toLocaleString("es-AR")}`);
+        }
         msgLines.push("");
-        msgLines.push(`*Total a transferir:* $${totalArs.toLocaleString("es-AR")}`);
+        msgLines.push(`*Total a transferir:* $${finalTotalArs.toLocaleString("es-AR")}`);
       }
       msgLines.push(
         cfg.alias || cfg.cvu
