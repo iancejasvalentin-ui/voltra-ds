@@ -15,11 +15,18 @@
   const resellerOpenComboBtn = document.getElementById("reseller-open-combo-btn");
   const toastContainer = document.getElementById("toast-container");
   const headerMayoristaLinks = document.querySelectorAll('a[href="#revendedores"]');
-  const retailNavLinks = document.querySelectorAll('a[href="#inicio"], a[href="#catalogo"], a[href="#como-funciona"], a[href="#combo"], a[href="#comparativa"], a[href="#faq"]');
+  const retailNavLinks = document.querySelectorAll('a[href="#inicio"], a[href="#catalogo"], a[href="#como-funciona"], a[href="#comparativa"], a[href="#faq"]');
 
   if (!gridEl || !Array.isArray(SERVICES)) return;
 
   function showWholesaleView(scrollTop = true) {
+    // Exit Cart view if open
+    const comboSec = document.getElementById("combo");
+    if (comboSec) comboSec.hidden = true;
+    document.body.classList.remove("cart-view");
+    if (openComboBtnRef) openComboBtnRef.classList.remove("active");
+    document.querySelectorAll('a[href="#combo"]').forEach((a) => a.classList.remove("active"));
+
     if (resellerSection) resellerSection.hidden = false;
     document.body.classList.add("wholesale-view");
     headerMayoristaLinks.forEach((a) => a.classList.add("active"));
