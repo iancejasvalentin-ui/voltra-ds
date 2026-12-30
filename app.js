@@ -1261,7 +1261,7 @@
               ${formatMoney(p.priceArs)}
               <span>${p.period || "/mes"}</span>
             </div>
-            <small>${p.screens === 1 ? "1 pantalla" : `Hasta ${p.screens} dispositivos`} · Pack Fútbol · Incluye prueba</small>
+            <small>${p.screens === 1 ? "1 pantalla" : `Hasta ${p.screens} dispositivos`} · Incluye prueba · Pack Fútbol</small>
             <span class="sp-cta">${isSelected ? "✓ En tu combo" : "+ Elegir plan"}</span>
           </button>
         `;
