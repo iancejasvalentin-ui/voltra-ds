@@ -1611,8 +1611,8 @@
     showToast("Vaciaste tu combo.");
   });
 
-  copyComboBtn.addEventListener("click", copyComboSummary);
-  drawerCopyBtn.addEventListener("click", copyComboSummary);
+  if (copyComboBtn) copyComboBtn.addEventListener("click", copyComboSummary);
+  if (drawerCopyBtn) drawerCopyBtn.addEventListener("click", copyComboSummary);
   waComboBtn.addEventListener("click", openComboWhatsApp);
   drawerWaBtn.addEventListener("click", openComboWhatsApp);
   accountWaBtn.addEventListener("click", openComboWhatsApp);
