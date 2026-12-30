@@ -1591,8 +1591,28 @@
             const screens = it.screens === 1 ? "1 pantalla" : `${it.screens} disp.`;
             lines.push(`${idx + 1}. *${it.service_name}* — ${it.plan_name} (${screens}): $${Number(it.price_ars).toLocaleString("es-AR")}${it.period || "/mes"}`);
           });
+          const orderSubtotal = Number(order.total_ars) || 0;
+          let finalOrderTotal = orderSubtotal;
+          let couponLine = "";
+          if (appliedCoupon && orderSubtotal > 0) {
+            const { data: cv } = await sb.rpc("validate_coupon", {
+              p_code: appliedCoupon.code,
+              p_subtotal_ars: orderSubtotal,
+            });
+            if (cv && cv.valid && Number(cv.discount_ars) > 0) {
+              const disc = Number(cv.discount_ars);
+              finalOrderTotal = Math.max(0, orderSubtotal - disc);
+              couponLine = `Cupón *${cv.code}* (${cv.label}): −$${disc.toLocaleString("es-AR")}`;
+            }
+          }
           lines.push("");
-          lines.push(`*Total verificado:* $${Number(order.total_ars).toLocaleString("es-AR")}`);
+          if (couponLine) {
+            lines.push(`Subtotal verificado: $${orderSubtotal.toLocaleString("es-AR")}`);
+            lines.push(couponLine);
+            lines.push(`*Total con descuento:* $${finalOrderTotal.toLocaleString("es-AR")}`);
+          } else {
+            lines.push(`*Total verificado:* $${orderSubtotal.toLocaleString("es-AR")}`);
+          }
           lines.push(`Código de verificación: #${order.checksum}`);
           lines.push("Activación por WhatsApp. ¿Cómo coordinamos el pago?");
           msg = lines.join("\n");
@@ -2137,18 +2157,99 @@
     if (e.target === comboDrawer) closeDrawer();
   });
 
+  const promoBar = document.getElementById("promo-bar");
+  const promoBarClose = document.getElementById("promo-bar-close");
+  const promoModal = document.getElementById("promo-modal");
+  const promoClose = document.getElementById("promo-close");
+  const promoDismissBtn = document.getElementById("promo-dismiss-btn");
+  const PROMO_SEEN_KEY = "voltra_promo_fiestas10_seen_v1";
+
+  function closePromoModal() {
+    if (!promoModal) return;
+    promoModal.hidden = true;
+    document.body.style.overflow = "";
+    try {
+      sessionStorage.setItem(PROMO_SEEN_KEY, "1");
+    } catch {
+      // ignore
+    }
+  }
+
+  function openPromoModalIfNeeded() {
+    if (!promoModal) return;
+    try {
+      if (sessionStorage.getItem(PROMO_SEEN_KEY) === "1") return;
+    } catch {
+      // show anyway
+    }
+    setTimeout(() => {
+      const anyOpen =
+        (modal && !modal.hidden) ||
+        (authModal && !authModal.hidden) ||
+        (accountModal && !accountModal.hidden) ||
+        (comboDrawer && !comboDrawer.hidden);
+      if (anyOpen) return;
+      promoModal.hidden = false;
+      document.body.style.overflow = "hidden";
+    }, 650);
+  }
+
+  if (promoBarClose && promoBar) {
+    promoBarClose.addEventListener("click", () => {
+      promoBar.hidden = true;
+    });
+  }
+  if (promoClose) promoClose.addEventListener("click", closePromoModal);
+  if (promoDismissBtn) promoDismissBtn.addEventListener("click", closePromoModal);
+  if (promoModal) {
+    promoModal.addEventListener("click", (e) => {
+      if (e.target === promoModal) closePromoModal();
+    });
+  }
+
+  document.addEventListener("click", async (e) => {
+    const copyEl = e.target.closest("[data-promo-copy]");
+    if (copyEl) {
+      const code = copyEl.dataset.promoCopy;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      couponInputs.forEach((inp) => { inp.value = code; });
+      showToast(`Cupón ${code} copiado.`, "success");
+      return;
+    }
+
+    const applyEl = e.target.closest("[data-promo-apply]");
+    if (applyEl) {
+      const code = applyEl.dataset.promoApply;
+      closePromoModal();
+      couponInputs.forEach((inp) => { inp.value = code; });
+      await applyCouponCode(code);
+      openDrawer();
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!modal.hidden) closeModal();
       if (!comboDrawer.hidden) closeDrawer();
       if (!authModal.hidden) closeAuthModal();
       if (!accountModal.hidden) closeAccountModal();
+      if (promoModal && !promoModal.hidden) closePromoModal();
     }
   });
 
   /* Boot */
   initControls();
   renderAll();
+  openPromoModalIfNeeded();
 
   if (sb) {
     sb.auth.onAuthStateChange((event, session) => {
