@@ -1315,13 +1315,20 @@ button {
 
 .combo-row {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.95rem;
-  padding: 0.95rem;
+  gap: 0.9rem;
+  padding: 0.9rem;
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid var(--border);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.combo-row-info {
+  min-width: 0;
 }
 
 .combo-row .service-badge {
@@ -1334,45 +1341,55 @@ button {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .combo-plan-select {
   margin-top: 0.35rem;
-  padding: 0.3rem 0.6rem;
+  padding: 0.35rem 0.55rem;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface-elevated);
   color: var(--text-secondary);
   font-size: 0.8rem;
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
   outline: none;
+  text-overflow: ellipsis;
 }
 
 .combo-row-price {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   white-space: nowrap;
+  text-align: right;
 }
 
 .remove-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-muted);
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
   display: grid;
   place-items: center;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .remove-btn:hover {
-  background: rgba(244, 63, 94, 0.16);
-  border-color: rgba(244, 63, 94, 0.45);
-  color: #fda4af;
+  background: rgba(244, 63, 94, 0.28);
+  border-color: rgba(244, 63, 94, 0.65);
+  color: #fff;
+  transform: scale(1.06);
 }
 
 /* Summary Card */
@@ -2223,10 +2240,58 @@ button {
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 1.1rem 1.4rem;
+  overflow-x: hidden;
+  padding: 1rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* Always keep logo, name, price & remove button 100% visible inside the drawer without scrolling */
+.drawer-body .combo-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto;
+  gap: 0.5rem 0.65rem;
+  padding: 0.78rem;
+}
+
+.drawer-body .combo-row .service-badge.logo-svg {
+  grid-column: 1 / 2;
+  grid-row: 1 / 2;
+  width: 68px;
+  height: 32px;
+  padding: 4px 6px;
+}
+
+.drawer-body .combo-row-info {
+  display: contents;
+}
+
+.drawer-body .combo-row-info h4 {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  font-size: 0.94rem;
+}
+
+.drawer-body .combo-row-price {
+  grid-column: 3 / 4;
+  grid-row: 1 / 2;
+  font-size: 0.92rem;
+}
+
+.drawer-body .remove-btn {
+  grid-column: 4 / 5;
+  grid-row: 1 / 2;
+  width: 32px;
+  height: 32px;
+}
+
+.drawer-body .combo-plan-select {
+  grid-column: 1 / 5;
+  grid-row: 2 / 3;
+  margin-top: 0.1rem;
+  width: 100%;
+  font-size: 0.82rem;
 }
 
 .drawer-footer {
@@ -3496,17 +3561,48 @@ button {
   }
 
   .combo-row {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto;
+    gap: 0.5rem 0.6rem;
+    padding: 0.78rem;
+  }
+
+  .combo-row .service-badge.logo-svg {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    width: 68px;
+    height: 32px;
+    padding: 4px 6px;
+  }
+
+  .combo-row-info {
+    display: contents;
+  }
+
+  .combo-row-info h4 {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    font-size: 0.92rem;
   }
 
   .combo-row-price {
-    grid-column: 2 / 3;
-    font-size: 0.95rem;
+    grid-column: 3 / 4;
+    grid-row: 1 / 2;
+    font-size: 0.9rem;
   }
 
   .remove-btn {
-    grid-column: 3 / 4;
-    grid-row: 1 / 3;
+    grid-column: 4 / 5;
+    grid-row: 1 / 2;
+    width: 32px;
+    height: 32px;
+  }
+
+  .combo-plan-select {
+    grid-column: 1 / 5;
+    grid-row: 2 / 3;
+    margin-top: 0.1rem;
+    width: 100%;
   }
 
   .modal-highlights {
