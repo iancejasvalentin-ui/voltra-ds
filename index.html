@@ -1078,7 +1078,48 @@
         <input type="number" id="wallet-amount-input" min="1000" max="1000000" step="500" value="10000" inputmode="numeric" />
       </div>
 
-      <div class="nx-data-card" id="wallet-transfer-card"></div>
+      <div class="pay-total-bar">
+        <span>Monto exacto a transferir</span>
+        <strong id="wallet-transfer-amount">$10.000</strong>
+        <button type="button" class="copy-mini-btn" id="wallet-copy-amount">Copiar</button>
+      </div>
+
+      <div class="nx-data-card" id="wallet-transfer-card">
+        <div class="nx-field">
+          <div class="nx-field-info">
+            <small>Entidad</small>
+            <strong>Cualquier banco o billetera (recibe Naranja X)</strong>
+          </div>
+        </div>
+        <div class="nx-field">
+          <div class="nx-field-info">
+            <small>Titular</small>
+            <strong>Valentin Ian Cejas</strong>
+          </div>
+        </div>
+        <div class="nx-field">
+          <div class="nx-field-info">
+            <small>Alias</small>
+            <strong>ianvalenn</strong>
+          </div>
+          <button type="button" class="copy-mini-btn" data-copy-val="ianvalenn" data-copy-label="Alias">Copiar</button>
+        </div>
+        <div class="nx-field">
+          <div class="nx-field-info">
+            <small>CBU / CVU</small>
+            <strong>4530000800016262644762</strong>
+          </div>
+          <button type="button" class="copy-mini-btn" data-copy-val="4530000800016262644762" data-copy-label="CBU / CVU">Copiar</button>
+        </div>
+      </div>
+
+      <ol class="pay-steps">
+        <li>Elegí el monto que querés cargar (mín. $1.000).</li>
+        <li>Copiá el Alias o CBU/CVU y transferí desde tu banco o billetera.</li>
+        <li>Tocá el botón verde abajo para registrar tu solicitud y mandarnos el comprobante por WhatsApp.</li>
+      </ol>
+
+      <p class="pay-card-note">¿Preferís pagar con tarjeta o QR? Pedinos el link de pago por WhatsApp.</p>
 
       <p class="form-error" id="wallet-error" role="alert" hidden></p>
       <p class="form-success" id="wallet-success" role="status" hidden></p>
