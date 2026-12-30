@@ -216,6 +216,7 @@
   let cachedOrders = [];
   let walletBalanceArs = 0;
   let walletTxs = [];
+  let isAdminUser = false;
   let appliedCoupon = null;
   let couponFeedback = { text: "", variant: "" };
 
@@ -363,6 +364,37 @@
   const walletTxList = document.getElementById("wallet-tx-list");
   const payWalletBox = document.getElementById("pay-wallet-box");
 
+  /* Admin DOM */
+  const menuAdminBtn = document.getElementById("menu-admin-btn");
+  const dropdownAdminBtn = document.getElementById("dropdown-admin-btn");
+  const adminSection = document.getElementById("admin");
+  const adminBackBtn = document.getElementById("admin-back-btn");
+  const adminRefreshBtn = document.getElementById("admin-refresh-btn");
+  const adminTabs = document.querySelectorAll("[data-admin-tab]");
+  const adminPanels = document.querySelectorAll("[data-admin-panel]");
+  const admStatUsers = document.getElementById("adm-stat-users");
+  const admStatTopups = document.getElementById("adm-stat-topups");
+  const admStatOrders = document.getElementById("adm-stat-orders");
+  const admStatWallet = document.getElementById("adm-stat-wallet");
+  const admPendingTopupsList = document.getElementById("adm-pending-topups-list");
+  const admOrdersList = document.getElementById("adm-orders-list");
+  const admUsersList = document.getElementById("adm-users-list");
+  const admUsersDatalist = document.getElementById("adm-users-datalist");
+  const admCouponsList = document.getElementById("adm-coupons-list");
+  const adminCreditForm = document.getElementById("admin-credit-form");
+  const admCreditEmail = document.getElementById("adm-credit-email");
+  const admCreditAmount = document.getElementById("adm-credit-amount");
+  const admCreditNote = document.getElementById("adm-credit-note");
+  const admCreditMsg = document.getElementById("adm-credit-msg");
+  const admCreditErr = document.getElementById("adm-credit-err");
+  const adminCouponForm = document.getElementById("admin-coupon-form");
+  const admCpCode = document.getElementById("adm-cp-code");
+  const admCpType = document.getElementById("adm-cp-type");
+  const admCpValue = document.getElementById("adm-cp-value");
+  const admCpMin = document.getElementById("adm-cp-min");
+  const admCpMsg = document.getElementById("adm-cp-msg");
+  const admCpErr = document.getElementById("adm-cp-err");
+
   /* WhatsApp & Footer links */
   const heroWaBtn = document.getElementById("hero-wa-btn");
   const spotlightWaBtn = document.getElementById("spotlight-wa-btn");
@@ -489,6 +521,7 @@
     };
     renderAll();
     loadWalletData();
+    checkAdminStatus();
 
     if (eventName === "SIGNED_IN") {
       const urlHasConfirm =
@@ -1804,6 +1837,10 @@
     cachedOrders = [];
     walletBalanceArs = 0;
     walletTxs = [];
+    isAdminUser = false;
+    updateAdminButtons();
+    if (adminSection) adminSection.hidden = true;
+    document.body.classList.remove("admin-view");
     updateWalletDisplays();
     state = loadState(null);
     renderAll();
@@ -1813,11 +1850,13 @@
 
   /* Dedicated Cart View (replaces cramped side drawer) */
   function showCartView(scrollTop = true) {
-    // Exit Mayorista view if open
+    // Exit Mayorista & Admin views if open
     const resellerSec = document.getElementById("revendedores");
     if (resellerSec) resellerSec.hidden = true;
     document.body.classList.remove("wholesale-view");
     document.querySelectorAll('a[href="#revendedores"]').forEach((a) => a.classList.remove("active"));
+    if (adminSection) adminSection.hidden = true;
+    document.body.classList.remove("admin-view");
 
     if (comboDrawer) comboDrawer.hidden = true;
     if (comboSection) comboSection.hidden = false;
@@ -2590,6 +2629,10 @@
   });
   retailOnlyNavLinks.forEach((link) => {
     link.addEventListener("click", () => {
+      if (document.body.classList.contains("admin-view")) {
+        if (adminSection) adminSection.hidden = true;
+        document.body.classList.remove("admin-view");
+      }
       if (document.body.classList.contains("cart-view")) {
         exitCartView(link.getAttribute("href") || "#inicio");
       }
@@ -2705,6 +2748,299 @@
       if (walletModal && !walletModal.hidden) closeWalletModal();
     }
   });
+
+  /* Private Admin Panel (server-verified in Supabase) */
+  function updateAdminButtons() {
+    if (menuAdminBtn) menuAdminBtn.hidden = !isAdminUser;
+    if (dropdownAdminBtn) dropdownAdminBtn.hidden = !isAdminUser;
+  }
+
+  async function checkAdminStatus() {
+    isAdminUser = false;
+    if (sb && currentUser) {
+      try {
+        const { data, error } = await sb.rpc("admin_is_admin");
+        isAdminUser = !error && Boolean(data);
+      } catch {
+        isAdminUser = false;
+      }
+    }
+    updateAdminButtons();
+    if (window.location.hash === "#admin" && isAdminUser) {
+      openAdminView(false);
+    }
+  }
+
+  function setAdminTab(tabName) {
+    adminTabs.forEach((t) => t.classList.toggle("active", t.dataset.adminTab === tabName));
+    adminPanels.forEach((p) => { p.hidden = p.dataset.adminPanel !== tabName; });
+  }
+
+  async function openAdminView(scrollTop = true) {
+    if (!isAdminUser || !sb) {
+      showToast("Solo el administrador puede acceder al panel.");
+      return;
+    }
+    if (userDropdown) {
+      userDropdown.hidden = true;
+      userMenuBtn.setAttribute("aria-expanded", "false");
+    }
+    if (navLinks) navLinks.classList.remove("open");
+    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+
+    const resellerSec = document.getElementById("revendedores");
+    if (resellerSec) resellerSec.hidden = true;
+    document.body.classList.remove("wholesale-view");
+    if (comboSection) comboSection.hidden = true;
+    document.body.classList.remove("cart-view");
+    if (openComboBtn) openComboBtn.classList.remove("active");
+
+    if (adminSection) adminSection.hidden = false;
+    document.body.classList.add("admin-view");
+    if (window.location.hash !== "#admin") {
+      window.history.pushState({ view: "admin" }, "", "#admin");
+    }
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    await loadAdminDashboard();
+  }
+
+  function exitAdminView() {
+    if (adminSection) adminSection.hidden = true;
+    document.body.classList.remove("admin-view");
+    if (window.location.hash === "#admin") {
+      window.history.pushState({ view: "retail" }, "", window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function loadAdminDashboard() {
+    if (!sb || !isAdminUser) return;
+    const { data, error } = await sb.rpc("admin_dashboard");
+    if (error || !data) {
+      showToast((error && error.message) || "No pudimos cargar el panel admin.");
+      return;
+    }
+    const stats = data.stats || {};
+    if (admStatUsers) admStatUsers.textContent = String(stats.total_users || 0);
+    if (admStatTopups) admStatTopups.textContent = String(stats.pending_topups || 0);
+    if (admStatOrders) admStatOrders.textContent = String(stats.pending_orders || 0);
+    if (admStatWallet) admStatWallet.textContent = fmtArs(stats.total_wallet_ars || 0);
+
+    const topups = Array.isArray(data.pending_topups) ? data.pending_topups : [];
+    if (admPendingTopupsList) {
+      admPendingTopupsList.innerHTML = topups.length === 0
+        ? `<div class="admin-empty">No hay solicitudes de recarga pendientes.</div>`
+        : topups.map((t) => {
+            const d = t.created_at ? new Date(t.created_at).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+            return `
+              <div class="admin-row">
+                <div class="admin-row-main">
+                  <strong>${escapeHtml(t.reference_code)} · ${escapeHtml(fmtArs(t.amount_ars))}</strong>
+                  <small>${escapeHtml(t.email)}${t.full_name ? ` (${escapeHtml(t.full_name)})` : ""} · ${escapeHtml(d)}</small>
+                </div>
+                <div class="admin-row-actions">
+                  <button type="button" class="btn btn-primary btn-sm" data-adm-approve="${escapeHtml(t.reference_code)}">✓ Aprobar</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-adm-reject="${escapeHtml(t.reference_code)}">✕ Rechazar</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+    }
+
+    const orders = Array.isArray(data.recent_orders) ? data.recent_orders : [];
+    if (admOrdersList) {
+      admOrdersList.innerHTML = orders.length === 0
+        ? `<div class="admin-empty">Todavía no hay pedidos registrados.</div>`
+        : orders.map((o) => {
+            const itemsTxt = Array.isArray(o.items)
+              ? o.items.map((it) => `${escapeHtml(it.service_name)} (${escapeHtml(it.plan_name)})`).join(", ")
+              : "";
+            const d = o.created_at ? new Date(o.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }) : "";
+            const opts = ["pending", "confirmed", "active", "cancelled"].map((st) => {
+              const lbl = { pending: "Pendiente", confirmed: "Confirmado", active: "Activo", cancelled: "Cancelado" }[st];
+              return `<option value="${st}" ${o.status === st ? "selected" : ""}>${lbl}</option>`;
+            }).join("");
+            return `
+              <div class="admin-row">
+                <div class="admin-row-main">
+                  <strong>${escapeHtml(o.order_code)} · ${escapeHtml(fmtArs(o.total_ars))}</strong>
+                  <small>${escapeHtml(o.customer_email || "")}${o.customer_phone ? ` · ${escapeHtml(o.customer_phone)}` : ""} · ${escapeHtml(d)}</small>
+                  <small>${itemsTxt}</small>
+                </div>
+                <div class="admin-row-actions">
+                  <select class="admin-status-select" data-adm-order-status="${escapeHtml(o.order_code)}" aria-label="Estado del pedido ${escapeHtml(o.order_code)}">
+                    ${opts}
+                  </select>
+                </div>
+              </div>
+            `;
+          }).join("");
+    }
+
+    const users = Array.isArray(data.users) ? data.users : [];
+    if (admUsersDatalist) {
+      admUsersDatalist.innerHTML = users.map((u) => `<option value="${escapeHtml(u.email)}"></option>`).join("");
+    }
+    if (admUsersList) {
+      admUsersList.innerHTML = users.length === 0
+        ? `<div class="admin-empty">Sin usuarios.</div>`
+        : users.map((u) => `
+            <div class="admin-row">
+              <div class="admin-row-main">
+                <strong>${escapeHtml(u.email)}</strong>
+                <small>${escapeHtml(u.full_name || "Sin nombre")} · Saldo: <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(fmtArs(u.balance_ars || 0))}</span></small>
+              </div>
+              <div class="admin-row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-adm-prefill-email="${escapeHtml(u.email)}">+ Cargar saldo</button>
+              </div>
+            </div>
+          `).join("");
+    }
+
+    const coupons = Array.isArray(data.coupons) ? data.coupons : [];
+    if (admCouponsList) {
+      admCouponsList.innerHTML = coupons.length === 0
+        ? `<div class="admin-empty">No hay cupones cargados.</div>`
+        : coupons.map((c) => {
+            const valTxt = c.discount_type === "percent" ? `${c.discount_value}% OFF` : `${fmtArs(c.discount_value)} OFF`;
+            return `
+              <div class="admin-row">
+                <div class="admin-row-main">
+                  <strong>${escapeHtml(c.code)} · ${escapeHtml(valTxt)}</strong>
+                  <small>${c.active ? "Activo ✓" : "Inactivo"} · Usos: ${Number(c.used_count || 0)} · Mín.: ${escapeHtml(fmtArs(c.min_total_ars || 0))}</small>
+                </div>
+                <div class="admin-row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-adm-toggle-coupon="${escapeHtml(c.code)}" data-adm-cp-type="${escapeHtml(c.discount_type)}" data-adm-cp-val="${Number(c.discount_value)}" data-adm-cp-min="${Number(c.min_total_ars || 0)}" data-adm-cp-active="${c.active ? "0" : "1"}">
+                    ${c.active ? "Desactivar" : "Activar"}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+    }
+  }
+
+  if (menuAdminBtn) menuAdminBtn.addEventListener("click", () => openAdminView(true));
+  if (dropdownAdminBtn) dropdownAdminBtn.addEventListener("click", () => openAdminView(true));
+  if (adminBackBtn) adminBackBtn.addEventListener("click", exitAdminView);
+  if (adminRefreshBtn) adminRefreshBtn.addEventListener("click", loadAdminDashboard);
+  adminTabs.forEach((tab) => tab.addEventListener("click", () => setAdminTab(tab.dataset.adminTab)));
+
+  if (adminSection) {
+    adminSection.addEventListener("click", async (e) => {
+      const approveBtn = e.target.closest("[data-adm-approve]");
+      if (approveBtn) {
+        const ref = approveBtn.dataset.admApprove;
+        approveBtn.disabled = true;
+        const { data, error } = await sb.rpc("admin_approve_topup", { p_reference_code: ref });
+        if (error) {
+          showToast(error.message || "Error al aprobar recarga.");
+        } else {
+          showToast(`¡Aprobada ${ref}! Nuevo saldo: ${fmtArs(data.new_balance_ars)}.`, "success");
+          await Promise.all([loadAdminDashboard(), loadWalletData()]);
+        }
+        return;
+      }
+      const rejectBtn = e.target.closest("[data-adm-reject]");
+      if (rejectBtn) {
+        const ref = rejectBtn.dataset.admReject;
+        rejectBtn.disabled = true;
+        const { error } = await sb.rpc("admin_reject_topup", { p_reference_code: ref });
+        if (error) {
+          showToast(error.message || "Error al rechazar recarga.");
+        } else {
+          showToast(`Solicitud ${ref} rechazada.`);
+          await loadAdminDashboard();
+        }
+        return;
+      }
+      const prefillBtn = e.target.closest("[data-adm-prefill-email]");
+      if (prefillBtn) {
+        if (admCreditEmail) admCreditEmail.value = prefillBtn.dataset.admPrefillEmail;
+        setAdminTab("recargas");
+        if (admCreditAmount) admCreditAmount.focus();
+        return;
+      }
+      const toggleCp = e.target.closest("[data-adm-toggle-coupon]");
+      if (toggleCp) {
+        const active = toggleCp.dataset.admCpActive === "1";
+        const { error } = await sb.rpc("admin_upsert_coupon", {
+          p_code: toggleCp.dataset.admToggleCoupon,
+          p_discount_type: toggleCp.dataset.admCpType,
+          p_discount_value: Number(toggleCp.dataset.admCpVal),
+          p_min_total_ars: Number(toggleCp.dataset.admCpMin) || 0,
+          p_active: active,
+        });
+        if (error) {
+          showToast(error.message || "Error al actualizar cupón.");
+        } else {
+          showToast(`Cupón ${active ? "activado" : "desactivado"}.`, "success");
+          await loadAdminDashboard();
+        }
+      }
+    });
+
+    adminSection.addEventListener("change", async (e) => {
+      const sel = e.target.closest("[data-adm-order-status]");
+      if (!sel) return;
+      const { error } = await sb.rpc("admin_update_order_status", {
+        p_order_code: sel.dataset.admOrderStatus,
+        p_status: sel.value,
+      });
+      if (error) {
+        showToast(error.message || "Error al cambiar estado.");
+      } else {
+        showToast(`Pedido ${sel.dataset.admOrderStatus} actualizado.`, "success");
+        await loadAdminDashboard();
+      }
+    });
+  }
+
+  if (adminCreditForm) {
+    adminCreditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (admCreditMsg) admCreditMsg.hidden = true;
+      if (admCreditErr) admCreditErr.hidden = true;
+      const email = admCreditEmail ? admCreditEmail.value.trim().toLowerCase() : "";
+      const amount = Math.floor(Number(admCreditAmount ? admCreditAmount.value : 0));
+      const note = admCreditNote ? admCreditNote.value.trim() : "";
+      const { data, error } = await sb.rpc("admin_credit_wallet", {
+        p_email: email,
+        p_amount_ars: amount,
+        p_description: note || "Carga manual desde Panel Admin",
+      });
+      if (error) {
+        showFormError(admCreditErr, error.message || "No se pudo acreditar el saldo.");
+      } else {
+        showFormSuccess(admCreditMsg, `Acreditados ${fmtArs(amount)} a ${data.email}. Nuevo saldo: ${fmtArs(data.new_balance_ars)}.`);
+        adminCreditForm.reset();
+        await Promise.all([loadAdminDashboard(), loadWalletData()]);
+      }
+    });
+  }
+
+  if (adminCouponForm) {
+    adminCouponForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (admCpMsg) admCpMsg.hidden = true;
+      if (admCpErr) admCpErr.hidden = true;
+      const code = admCpCode ? admCpCode.value.trim().toUpperCase() : "";
+      const { error } = await sb.rpc("admin_upsert_coupon", {
+        p_code: code,
+        p_discount_type: admCpType ? admCpType.value : "percent",
+        p_discount_value: Math.floor(Number(admCpValue ? admCpValue.value : 0)),
+        p_min_total_ars: Math.max(0, Math.floor(Number(admCpMin ? admCpMin.value : 0))),
+        p_active: true,
+      });
+      if (error) {
+        showFormError(admCpErr, error.message || "No se pudo guardar el cupón.");
+      } else {
+        showFormSuccess(admCpMsg, `Cupón ${code} guardado y activado.`);
+        adminCouponForm.reset();
+        await loadAdminDashboard();
+      }
+    });
+  }
 
   /* Boot */
   initControls();
