@@ -54,14 +54,13 @@
           <span class="combo-badge" id="header-combo-count">0</span>
         </button>
 
-        <button type="button" class="reseller-fab-btn" id="open-reseller-btn" aria-label="Abrir pedido mayorista">
+        <a href="#revendedores" class="reseller-fab-btn" aria-label="Ir al apartado mayorista">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
           </svg>
           <span class="reseller-btn-label">Mayorista</span>
-          <span class="combo-badge reseller-badge-count" id="header-reseller-count">0</span>
-        </button>
+        </a>
 
         <!-- Auth Button (logged out) -->
         <button type="button" class="auth-btn" id="open-auth-btn" aria-label="Iniciar sesión">
@@ -497,50 +496,16 @@
           </div>
         </div>
 
-        <div class="reseller-layout">
-          <div class="reseller-grid" id="reseller-grid" aria-label="Precios mayoristas por plataforma"></div>
+        <div class="reseller-grid reseller-grid-full" id="reseller-grid" aria-label="Precios mayoristas por plataforma"></div>
 
-          <aside class="combo-summary-card reseller-summary" aria-label="Resumen de pedido mayorista">
-            <div class="summary-header">
-              <span>Total pedido mayorista</span>
-              <strong class="summary-total" id="reseller-total">$0</strong>
-              <small id="reseller-savings">Ahorro estimado: $0</small>
-            </div>
-
-            <div class="summary-metrics reseller-metrics">
-              <div class="metric-box">
-                <span class="metric-label">Plataformas</span>
-                <strong id="reseller-platforms-count">0</strong>
-              </div>
-              <div class="metric-box">
-                <span class="metric-label">Cuentas tot.</span>
-                <strong id="reseller-total-qty">0</strong>
-              </div>
-              <div class="metric-box">
-                <span class="metric-label">Mín. c/u</span>
-                <strong>5 u.</strong>
-              </div>
-            </div>
-
-            <div class="reseller-cart-list" id="reseller-items"></div>
-
-            <div class="wa-preview-box">
-              <div class="wa-preview-head">
-                <span>Pedido mayorista para WhatsApp</span>
-              </div>
-              <pre class="wa-preview-text" id="reseller-wa-preview"></pre>
-            </div>
-
-            <div class="summary-actions">
-              <button type="button" class="btn btn-whatsapp btn-full" id="reseller-wa-btn">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
-                </svg>
-                Pedir mayorista por WhatsApp
-              </button>
-              <button type="button" class="link-btn" id="reseller-clear-btn">Vaciar pedido mayorista</button>
-            </div>
-          </aside>
+        <div class="reseller-footer-bar">
+          <div>
+            <strong>Todo se suma a tu mismo carrito <span class="spotlight-accent">Mi Combo</span> ↑</strong>
+            <span>Los lotes mayoristas aparecen junto con tus demás productos y se envían juntos por WhatsApp.</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="reseller-open-combo-btn">
+            Ver Mi Combo
+          </button>
         </div>
       </div>
     </section>
@@ -891,35 +856,6 @@
           <button type="button" class="btn btn-whatsapp btn-full" id="drawer-wa-btn">Enviar por WhatsApp</button>
           <button type="button" class="btn btn-primary btn-full" id="drawer-copy-btn">Copiar resumen</button>
           <a href="#combo" class="btn btn-secondary btn-full" id="drawer-goto-combo">Ir a la calculadora</a>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <!-- Reseller / Wholesale Drawer -->
-  <div class="drawer-backdrop" id="reseller-drawer" hidden>
-    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Resumen rápido de pedido mayorista">
-      <div class="drawer-header">
-        <div>
-          <h3>Pedido Mayorista</h3>
-          <small id="reseller-drawer-subtitle">0 plataformas · mín. 5 cuentas c/u</small>
-        </div>
-        <button type="button" class="modal-close" id="reseller-drawer-close" aria-label="Cerrar panel mayorista">&times;</button>
-      </div>
-      <div class="drawer-body" id="reseller-drawer-items"></div>
-      <div class="drawer-footer">
-        <div class="drawer-total-row">
-          <span>Total mayorista</span>
-          <strong id="reseller-drawer-total">$0</strong>
-        </div>
-        <div class="drawer-total-row drawer-savings-row">
-          <span>Ahorro vs minorista</span>
-          <strong id="reseller-drawer-savings">$0</strong>
-        </div>
-        <div class="drawer-actions">
-          <button type="button" class="btn btn-whatsapp btn-full" id="reseller-drawer-wa-btn">Pedir mayorista por WhatsApp</button>
-          <button type="button" class="btn btn-secondary btn-full" id="reseller-drawer-clear-btn">Vaciar pedido mayorista</button>
-          <a href="#revendedores" class="link-btn" id="reseller-drawer-goto" style="text-align:center;">Ver catálogo mayorista</a>
         </div>
       </div>
     </aside>
