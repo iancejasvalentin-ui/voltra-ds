@@ -795,6 +795,9 @@
         if (s.sports === "yes") {
           chips.push(`<span class="chip chip-sports">Deportes</span>`);
         }
+        if (s.id === "flow") {
+          chips.push(`<span class="chip chip-accent">✓ Incluye prueba</span>`);
+        }
         chips.push(`<span class="chip chip-wa">Activación WhatsApp</span>`);
 
         return `
@@ -998,7 +1001,7 @@
               ${formatMoney(p.priceArs)}
               <span>${p.period || "/mes"}</span>
             </div>
-            <small>${p.screens === 1 ? "1 pantalla" : `Hasta ${p.screens} dispositivos`} · Pack Fútbol</small>
+            <small>${p.screens === 1 ? "1 pantalla" : `Hasta ${p.screens} dispositivos`} · Pack Fútbol · Incluye prueba</small>
             <span class="sp-cta">${isSelected ? "✓ En tu combo" : "+ Elegir plan"}</span>
           </button>
         `;
