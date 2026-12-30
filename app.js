@@ -214,6 +214,8 @@
   let lastPendingEmail = "";
   let cartSyncTimer = null;
   let cachedOrders = [];
+  let walletBalanceArs = 0;
+  let walletTxs = [];
   let appliedCoupon = null;
   let couponFeedback = { text: "", variant: "" };
 
@@ -336,6 +338,26 @@
   const accountOrdersList = document.getElementById("account-orders-list");
   const accountWaBtn = document.getElementById("account-wa-btn");
   const accountLogoutBtn = document.getElementById("account-logout-btn");
+  const accountTopupBtn = document.getElementById("account-topup-btn");
+  const accountWalletBalance = document.getElementById("account-wallet-balance");
+  const accountWalletTxList = document.getElementById("account-wallet-tx-list");
+
+  /* Wallet DOM */
+  const headerWalletBtn = document.getElementById("header-wallet-btn");
+  const headerWalletBalance = document.getElementById("header-wallet-balance");
+  const openWalletBtn = document.getElementById("open-wallet-btn");
+  const dropdownWalletBalance = document.getElementById("dropdown-wallet-balance");
+  const walletModal = document.getElementById("wallet-modal");
+  const walletClose = document.getElementById("wallet-close");
+  const walletBackBtn = document.getElementById("wallet-back-btn");
+  const walletModalBalance = document.getElementById("wallet-modal-balance");
+  const walletAmountInput = document.getElementById("wallet-amount-input");
+  const walletTransferCard = document.getElementById("wallet-transfer-card");
+  const walletRequestBtn = document.getElementById("wallet-request-btn");
+  const walletError = document.getElementById("wallet-error");
+  const walletSuccess = document.getElementById("wallet-success");
+  const walletTxList = document.getElementById("wallet-tx-list");
+  const payWalletBox = document.getElementById("pay-wallet-box");
 
   /* WhatsApp & Footer links */
   const heroWaBtn = document.getElementById("hero-wa-btn");
@@ -462,6 +484,7 @@
       combo: loadedItems,
     };
     renderAll();
+    loadWalletData();
 
     if (eventName === "SIGNED_IN") {
       const urlHasConfirm =
@@ -473,6 +496,246 @@
       }
     }
   }
+
+  /* Wallet / Saldo (Server-authoritative via Supabase RLS) */
+  function fmtArs(amount) {
+    return `$${Math.round(Number(amount) || 0).toLocaleString("es-AR")}`;
+  }
+
+  function updateWalletDisplays() {
+    const label = fmtArs(walletBalanceArs);
+    if (headerWalletBalance) headerWalletBalance.textContent = label;
+    if (dropdownWalletBalance) dropdownWalletBalance.textContent = label;
+    if (accountWalletBalance) accountWalletBalance.textContent = label;
+    if (walletModalBalance) walletModalBalance.textContent = label;
+    renderPaymentWalletBox();
+  }
+
+  function renderWalletTxList(targetEl, list) {
+    if (!targetEl) return;
+    if (!list || list.length === 0) {
+      targetEl.innerHTML = `<div class="order-row-card" style="color:var(--text-muted);">Todavía no tenés movimientos de saldo.</div>`;
+      return;
+    }
+    const statusLabels = {
+      pending: "Pendiente",
+      completed: "Acreditado",
+      rejected: "Rechazado",
+    };
+    const kindLabels = {
+      topup: "Recarga",
+      purchase: "Compra",
+      bonus: "Bonus",
+      refund: "Reintegro",
+      adjustment: "Ajuste",
+    };
+    targetEl.innerHTML = list
+      .map((tx) => {
+        const amt = Number(tx.amount_ars) || 0;
+        const pos = amt > 0;
+        const amtText = `${pos ? "+" : "−"}${fmtArs(Math.abs(amt))}`;
+        const dateStr = tx.created_at
+          ? new Date(tx.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })
+          : "";
+        const stCls = tx.status === "completed" ? "confirmed" : "";
+        const stText = tx.kind === "purchase" && tx.status === "completed" ? "Pagado" : statusLabels[tx.status] || "Pendiente";
+        return `
+          <div class="order-row-card">
+            <div class="order-row-top">
+              <strong>${escapeHtml(kindLabels[tx.kind] || "Movimiento")}${tx.reference_code ? ` · ${escapeHtml(tx.reference_code)}` : ""}</strong>
+              <span class="order-status-pill ${stCls}">${escapeHtml(stText)}</span>
+            </div>
+            <div style="color:var(--text-secondary);margin-bottom:0.2rem;">${escapeHtml(tx.description || "")}</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--text-muted);">
+              <span>${escapeHtml(dateStr)}</span>
+              <span class="${pos ? "wallet-tx-amount-pos" : "wallet-tx-amount-neg"}">${escapeHtml(amtText)}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  async function loadWalletData() {
+    if (!sb || !currentUser || !currentUser.id) {
+      walletBalanceArs = 0;
+      walletTxs = [];
+      updateWalletDisplays();
+      renderWalletTxList(walletTxList, []);
+      renderWalletTxList(accountWalletTxList, []);
+      return;
+    }
+    try {
+      const [{ data: wRow }, { data: txRows }] = await Promise.all([
+        sb.from("wallets").select("balance_ars").eq("user_id", currentUser.id).maybeSingle(),
+        sb
+          .from("wallet_transactions")
+          .select("id, kind, amount_ars, description, reference_code, status, created_at")
+          .order("created_at", { ascending: false })
+          .limit(12),
+      ]);
+      walletBalanceArs = wRow && Number.isFinite(wRow.balance_ars) ? Number(wRow.balance_ars) : 0;
+      walletTxs = Array.isArray(txRows) ? txRows : [];
+    } catch {
+      // Keep last known values
+    }
+    updateWalletDisplays();
+    renderWalletTxList(walletTxList, walletTxs);
+    renderWalletTxList(accountWalletTxList, walletTxs);
+  }
+
+  function renderWalletTransferCard() {
+    if (!walletTransferCard) return;
+    const cfg = typeof PAYMENT_CONFIG === "object" && PAYMENT_CONFIG ? PAYMENT_CONFIG : {};
+    const parts = [];
+    if (cfg.holder) {
+      parts.push(`<div class="nx-field"><div class="nx-field-info"><small>Titular</small><strong>${escapeHtml(cfg.holder)}</strong></div></div>`);
+    }
+    if (cfg.alias) {
+      parts.push(`<div class="nx-field"><div class="nx-field-info"><small>Alias</small><strong>${escapeHtml(cfg.alias)}</strong></div><button type="button" class="copy-mini-btn" data-copy-val="${escapeHtml(cfg.alias)}" data-copy-label="Alias">Copiar</button></div>`);
+    }
+    if (cfg.cvu) {
+      parts.push(`<div class="nx-field"><div class="nx-field-info"><small>CBU / CVU</small><strong>${escapeHtml(cfg.cvu)}</strong></div><button type="button" class="copy-mini-btn" data-copy-val="${escapeHtml(cfg.cvu)}" data-copy-label="CBU / CVU">Copiar</button></div>`);
+    }
+    walletTransferCard.innerHTML = parts.join("");
+  }
+
+  async function openWalletModal() {
+    if (!currentUser) {
+      openAuthModal("login");
+      return;
+    }
+    if (userDropdown) {
+      userDropdown.hidden = true;
+      userMenuBtn.setAttribute("aria-expanded", "false");
+    }
+    if (accountModal && !accountModal.hidden) accountModal.hidden = true;
+    if (walletError) walletError.hidden = true;
+    if (walletSuccess) walletSuccess.hidden = true;
+    renderWalletTransferCard();
+    updateWalletDisplays();
+    if (walletModal) {
+      walletModal.hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+    await loadWalletData();
+  }
+
+  function closeWalletModal() {
+    if (walletModal) walletModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function renderPaymentWalletBox() {
+    if (!payWalletBox) return;
+    const retailItems = sanitizeCombo(state.combo);
+    const wholesaleItems = getWholesaleItems();
+    const subtotal = getCartSubtotalArs();
+    const discount = computeCouponDiscountArs(subtotal);
+    const finalTotal = Math.max(0, subtotal - discount);
+
+    if (!currentUser) {
+      payWalletBox.hidden = false;
+      payWalletBox.innerHTML = `
+        <div class="pay-wallet-row">
+          <span>¿Tenés <strong>Saldo Voltra DS</strong>?</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-login-btn">Iniciar sesión</button>
+        </div>
+      `;
+      const loginBtn = document.getElementById("pay-wallet-login-btn");
+      if (loginBtn) {
+        loginBtn.addEventListener("click", () => {
+          const pm = document.getElementById("payment-modal");
+          if (pm) pm.hidden = true;
+          openAuthModal("login");
+        });
+      }
+      return;
+    }
+
+    payWalletBox.hidden = false;
+    const canPayWithWallet = retailItems.length > 0 && wholesaleItems.length === 0 && finalTotal > 0 && walletBalanceArs >= finalTotal;
+    if (canPayWithWallet) {
+      payWalletBox.innerHTML = `
+        <div class="pay-wallet-row">
+          <span>Tu saldo disponible</span>
+          <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="pay-with-wallet-btn">
+          Pagar ${escapeHtml(fmtArs(finalTotal))} con mi Saldo (al instante)
+        </button>
+      `;
+      const btn = document.getElementById("pay-with-wallet-btn");
+      if (btn) btn.addEventListener("click", handlePayWithWallet);
+    } else if (wholesaleItems.length > 0) {
+      payWalletBox.innerHTML = `
+        <div class="pay-wallet-row">
+          <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong></span>
+          <small style="color:var(--text-muted);">Mayorista por transferencia</small>
+        </div>
+      `;
+    } else {
+      payWalletBox.innerHTML = `
+        <div class="pay-wallet-row">
+          <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-topup-btn">+ Cargar saldo</button>
+        </div>
+        ${finalTotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Te faltan ${escapeHtml(fmtArs(Math.max(0, finalTotal - walletBalanceArs)))} para pagar con saldo o podés transferir abajo.</small>` : ""}
+      `;
+      const tb = document.getElementById("pay-wallet-topup-btn");
+      if (tb) {
+        tb.addEventListener("click", () => {
+          const pm = document.getElementById("payment-modal");
+          if (pm) pm.hidden = true;
+          openWalletModal();
+        });
+      }
+    }
+  }
+
+  async function handlePayWithWallet() {
+    if (!sb || !currentUser) return;
+    const btn = document.getElementById("pay-with-wallet-btn");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Procesando pago...";
+    }
+    try {
+      const cleanItems = sanitizeCombo(state.combo);
+      const { data, error } = await sb.rpc("pay_order_with_wallet", {
+        p_items: cleanItems,
+        p_coupon_code: appliedCoupon ? appliedCoupon.code : null,
+      });
+      if (error) {
+        showToast(error.message || "No se pudo completar el pago con saldo.", "info");
+        return;
+      }
+      walletBalanceArs = Number(data.new_balance_ars) || 0;
+      state.combo = [];
+      appliedCoupon = null;
+      couponFeedback = { text: "", variant: "" };
+      couponInputs.forEach((inp) => { inp.value = ""; });
+      saveState();
+      renderAll();
+      await loadWalletData();
+      const pm = document.getElementById("payment-modal");
+      if (pm) pm.hidden = true;
+      document.body.style.overflow = "";
+      showToast(`¡Pagado con saldo! Pedido ${data.order_code} confirmado.`, "success");
+      const msg = `${getGreetingPrefix()}¡Ya pagué con mi *Saldo Voltra DS*!\nPedido confirmado: *${data.order_code}*\nTotal: *${fmtArs(data.total_ars)}*\n¿Me activás los servicios?`;
+      window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Pagar con mi Saldo";
+      }
+    }
+  }
+
+  window.VoltraWallet = {
+    refreshPaymentBox: renderPaymentWalletBox,
+    openModal: openWalletModal,
+  };
 
   async function loadUserOrders() {
     cachedOrders = [];
@@ -1485,7 +1748,7 @@
     accountModal.hidden = false;
     document.body.style.overflow = "hidden";
 
-    const orders = await loadUserOrders();
+    const [orders] = await Promise.all([loadUserOrders(), loadWalletData()]);
     renderOrdersList(orders);
   }
 
@@ -1510,6 +1773,9 @@
     }
     currentUser = null;
     cachedOrders = [];
+    walletBalanceArs = 0;
+    walletTxs = [];
+    updateWalletDisplays();
     state = loadState(null);
     renderAll();
     closeAccountModal();
@@ -1888,6 +2154,57 @@
   });
 
   openAccountBtn.addEventListener("click", openAccountModal);
+  if (openWalletBtn) openWalletBtn.addEventListener("click", openWalletModal);
+  if (headerWalletBtn) headerWalletBtn.addEventListener("click", openWalletModal);
+  if (accountTopupBtn) accountTopupBtn.addEventListener("click", openWalletModal);
+  if (walletClose) walletClose.addEventListener("click", closeWalletModal);
+  if (walletBackBtn) walletBackBtn.addEventListener("click", closeWalletModal);
+  if (walletModal) {
+    walletModal.addEventListener("click", (e) => {
+      if (e.target === walletModal) closeWalletModal();
+    });
+  }
+  document.querySelectorAll("[data-wallet-amount]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-wallet-amount]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (walletAmountInput) walletAmountInput.value = btn.dataset.walletAmount;
+    });
+  });
+  if (walletRequestBtn) {
+    walletRequestBtn.addEventListener("click", async () => {
+      if (walletError) walletError.hidden = true;
+      if (walletSuccess) walletSuccess.hidden = true;
+      if (!sb || !currentUser) {
+        showFormError(walletError, "Iniciá sesión para solicitar una recarga.");
+        return;
+      }
+      const amount = Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0));
+      if (!Number.isFinite(amount) || amount < 1000 || amount > 1000000) {
+        showFormError(walletError, "Ingresá un monto entre $1.000 y $1.000.000.");
+        return;
+      }
+      walletRequestBtn.disabled = true;
+      walletRequestBtn.textContent = "Registrando solicitud...";
+      try {
+        const { data, error } = await sb.rpc("request_wallet_topup", { p_amount_ars: amount });
+        if (error) {
+          showFormError(walletError, error.message || "No pudimos registrar la solicitud.");
+          return;
+        }
+        await loadWalletData();
+        showFormSuccess(
+          walletSuccess,
+          `Solicitud ${data.reference_code} por ${fmtArs(data.amount_ars)} creada. Mandá el comprobante por WhatsApp para que te lo acreditemos.`
+        );
+        const msg = `${getGreetingPrefix()}Quiero cargar *${fmtArs(data.amount_ars)}* de saldo en Voltra DS.\nSolicitud: *${data.reference_code}*\nCuenta: ${currentUser.email}\nYa realicé la transferencia, te paso el comprobante:`;
+        window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+      } finally {
+        walletRequestBtn.disabled = false;
+        walletRequestBtn.textContent = "Solicitar recarga y avisar por WhatsApp";
+      }
+    });
+  }
   dropdownGotoCombo.addEventListener("click", () => {
     userDropdown.hidden = true;
     userMenuBtn.setAttribute("aria-expanded", "false");
@@ -2320,6 +2637,7 @@
       if (!authModal.hidden) closeAuthModal();
       if (!accountModal.hidden) closeAccountModal();
       if (promoModal && !promoModal.hidden) closePromoModal();
+      if (walletModal && !walletModal.hidden) closeWalletModal();
     }
   });
 
