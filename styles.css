@@ -3819,6 +3819,187 @@ button {
   margin-left: 0.25rem;
 }
 
+/* Naranja X Checkout & Transfer Payment Modal */
+.btn-naranjax {
+  background: linear-gradient(135deg, #ff6a00 0%, #ea580c 55%, #7c3aed 100%);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(255, 106, 0, 0.28);
+}
+
+.btn-naranjax:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(255, 106, 0, 0.42);
+}
+
+.modal-payment {
+  width: min(100%, 500px);
+}
+
+.pay-header {
+  text-align: center;
+  margin-bottom: 1.15rem;
+}
+
+.nx-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.78rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 106, 0, 0.22), rgba(124, 58, 237, 0.2));
+  border: 1px solid rgba(255, 106, 0, 0.52);
+  color: #fdba74;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.55rem;
+}
+
+.pay-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.pay-header p {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.pay-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  margin-bottom: 0.85rem;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+}
+
+.pay-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.pay-summary-row strong {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.pay-total-bar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 106, 0, 0.14), rgba(124, 58, 237, 0.14));
+  border: 1px solid rgba(255, 106, 0, 0.42);
+  margin-bottom: 0.95rem;
+}
+
+.pay-total-bar span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.pay-total-bar strong {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.nx-data-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: rgba(8, 12, 22, 0.85);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 0.95rem;
+}
+
+.nx-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.nx-field-info {
+  min-width: 0;
+}
+
+.nx-field-info small {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.nx-field-info strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.copy-mini-btn {
+  flex-shrink: 0;
+  padding: 0.36rem 0.68rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 106, 0, 0.45);
+  background: rgba(255, 106, 0, 0.16);
+  color: #fed7aa;
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+
+.copy-mini-btn:hover {
+  background: rgba(255, 106, 0, 0.3);
+}
+
+.nx-pending-note {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.pay-steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.pay-card-note {
+  margin: 0 0 1rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 /* Dedicated Mayorista View: hides normal storefront when active */
 body.wholesale-view main > :not(#revendedores) {
   display: none !important;
