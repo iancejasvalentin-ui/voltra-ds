@@ -500,7 +500,7 @@
   }
 
   /* Wallet / Saldo (Server-authoritative via Supabase RLS) */
-  const WALLET_DISCOUNT_PCT = 10;
+  const WALLET_DISCOUNT_PCT = 15;
 
   function fmtArs(amount) {
     return `$${Math.round(Number(amount) || 0).toLocaleString("es-AR")}`;
@@ -641,7 +641,7 @@
     const walletDiscount = subtotal > 0 ? Math.floor((subtotal * WALLET_DISCOUNT_PCT) / 100) : 0;
     const walletFinalTotal = Math.max(0, subtotal - walletDiscount);
     const nonStackNote = hasCoupon
-      ? "No acumulable con cupones (se reemplaza el cupón por el 10% OFF de saldo)."
+      ? "No acumulable con cupones (se reemplaza el cupón por el 15% OFF de saldo)."
       : "No acumulable con cupones.";
 
     if (!currentUser) {
