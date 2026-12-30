@@ -104,6 +104,20 @@
   </header>
 
   <main>
+    <!-- Festive Promo Bar -->
+    <div class="promo-bar" id="promo-bar" role="region" aria-label="Promoción de Fiestas">
+      <div class="container promo-bar-inner">
+        <span class="promo-bar-text">
+          <strong>Especial Fiestas:</strong> 10% OFF en tu pedido con el cupón
+          <button type="button" class="promo-bar-code" data-promo-copy="FIESTAS10" title="Copiar cupón">FIESTAS10</button>
+        </span>
+        <div class="promo-bar-actions">
+          <button type="button" class="promo-bar-btn" data-promo-apply="FIESTAS10">Aplicar</button>
+          <button type="button" class="promo-bar-close" id="promo-bar-close" aria-label="Ocultar aviso">&times;</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Hero -->
     <section class="hero" id="inicio">
       <div class="container hero-grid">
@@ -927,6 +941,36 @@
           Seguir viendo servicios
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Festive Promo Welcome Modal -->
+  <div class="modal-backdrop" id="promo-modal" role="dialog" aria-modal="true" aria-labelledby="promo-modal-title" hidden>
+    <div class="modal-dialog modal-promo">
+      <button type="button" class="modal-close" id="promo-close" aria-label="Cerrar promoción">&times;</button>
+      <div class="promo-modal-glow" aria-hidden="true"></div>
+      <span class="promo-eyebrow">Especial Fiestas &amp; Año Nuevo</span>
+      <h2 id="promo-modal-title">¡Regalo de Fiestas!</h2>
+      <div class="promo-percent">10% OFF</div>
+      <p class="promo-modal-desc">
+        En tu carrito de <strong>Voltra DS</strong> — válido en Flow TV Full, Netflix, Disney+, Prime Video y todas las plataformas.
+      </p>
+      <div class="promo-code-card">
+        <div>
+          <small>Usá este cupón en tu carrito</small>
+          <strong>FIESTAS10</strong>
+        </div>
+        <button type="button" class="copy-mini-btn promo-copy-btn" data-promo-copy="FIESTAS10">Copiar</button>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-primary btn-full promo-cta-btn" data-promo-apply="FIESTAS10">
+          Aplicar 10% OFF a mi carrito
+        </button>
+        <button type="button" class="btn btn-secondary btn-full" id="promo-dismiss-btn">
+          Seguir viendo la web
+        </button>
+      </div>
+      <small class="promo-validity">Válido hasta el 07/01/2027 · Sin compra mínima</small>
     </div>
   </div>
 
