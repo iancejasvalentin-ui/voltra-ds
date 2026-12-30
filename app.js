@@ -500,7 +500,7 @@
   }
 
   /* Wallet / Saldo (Server-authoritative via Supabase RLS) */
-  const WALLET_DISCOUNT_PCT = 5;
+  const WALLET_DISCOUNT_PCT = 10;
 
   function fmtArs(amount) {
     return `$${Math.round(Number(amount) || 0).toLocaleString("es-AR")}`;
@@ -636,10 +636,13 @@
     const retailItems = sanitizeCombo(state.combo);
     const wholesaleItems = getWholesaleItems();
     const subtotal = getCartSubtotalArs();
-    const discount = computeCouponDiscountArs(subtotal);
-    const finalTotal = Math.max(0, subtotal - discount);
-    const walletDiscount = finalTotal > 0 ? Math.floor((finalTotal * WALLET_DISCOUNT_PCT) / 100) : 0;
-    const walletFinalTotal = Math.max(0, finalTotal - walletDiscount);
+    const hasCoupon = Boolean(appliedCoupon && computeCouponDiscountArs(subtotal) > 0);
+    // Wallet 10% OFF applies to base subtotal and is NOT stackable with coupons
+    const walletDiscount = subtotal > 0 ? Math.floor((subtotal * WALLET_DISCOUNT_PCT) / 100) : 0;
+    const walletFinalTotal = Math.max(0, subtotal - walletDiscount);
+    const nonStackNote = hasCoupon
+      ? "No acumulable con cupones (se reemplaza el cupón por el 10% OFF de saldo)."
+      : "No acumulable con cupones.";
 
     if (!currentUser) {
       payWalletBox.hidden = false;
@@ -648,7 +651,7 @@
           <span>Pagá con <strong>Saldo Voltra DS</strong> y tené <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
           <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-login-btn">Ingresar</button>
         </div>
-        ${finalTotal > 0 ? `<small style="color:#6ee7b7;font-size:0.74rem;">Con saldo te queda en <strong>${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}).</small>` : ""}
+        ${subtotal > 0 ? `<small style="color:#6ee7b7;font-size:0.74rem;">Con saldo te queda en <strong>${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}). ${escapeHtml(nonStackNote)}</small>` : ""}
       `;
       const loginBtn = document.getElementById("pay-wallet-login-btn");
       if (loginBtn) {
@@ -666,12 +669,13 @@
     if (canPayWithWallet) {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo · <strong>${WALLET_DISCOUNT_PCT}% OFF extra</strong></span>
+          <span>Tu saldo · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
           <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong>
         </div>
         <button type="button" class="btn btn-primary btn-full" id="pay-with-wallet-btn">
           Pagar ${escapeHtml(fmtArs(walletFinalTotal))} con Saldo (ahorrás ${escapeHtml(fmtArs(walletDiscount))})
         </button>
+        <small style="color:var(--text-muted);font-size:0.72rem;">${escapeHtml(nonStackNote)}</small>
       `;
       const btn = document.getElementById("pay-with-wallet-btn");
       if (btn) btn.addEventListener("click", handlePayWithWallet);
@@ -688,7 +692,7 @@
           <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong> · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
           <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-topup-btn">+ Cargar saldo</button>
         </div>
-        ${finalTotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Con saldo te queda en <strong style="color:#6ee7b7;">${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}). Te faltan ${escapeHtml(fmtArs(Math.max(0, walletFinalTotal - walletBalanceArs)))}.</small>` : ""}
+        ${subtotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Con saldo te queda en <strong style="color:#6ee7b7;">${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}). Te faltan ${escapeHtml(fmtArs(Math.max(0, walletFinalTotal - walletBalanceArs)))}. ${escapeHtml(nonStackNote)}</small>` : ""}
       `;
       const tb = document.getElementById("pay-wallet-topup-btn");
       if (tb) {
@@ -712,7 +716,7 @@
       const cleanItems = sanitizeCombo(state.combo);
       const { data, error } = await sb.rpc("pay_order_with_wallet", {
         p_items: cleanItems,
-        p_coupon_code: appliedCoupon ? appliedCoupon.code : null,
+        p_coupon_code: null,
       });
       if (error) {
         showToast(error.message || "No se pudo completar el pago con saldo.", "info");
