@@ -345,6 +345,8 @@
   /* Wallet DOM */
   const headerWalletBtn = document.getElementById("header-wallet-btn");
   const headerWalletBalance = document.getElementById("header-wallet-balance");
+  const menuWalletBtn = document.getElementById("menu-wallet-btn");
+  const menuWalletBalance = document.getElementById("menu-wallet-balance");
   const openWalletBtn = document.getElementById("open-wallet-btn");
   const dropdownWalletBalance = document.getElementById("dropdown-wallet-balance");
   const walletModal = document.getElementById("wallet-modal");
@@ -505,6 +507,7 @@
   function updateWalletDisplays() {
     const label = fmtArs(walletBalanceArs);
     if (headerWalletBalance) headerWalletBalance.textContent = label;
+    if (menuWalletBalance) menuWalletBalance.textContent = label;
     if (dropdownWalletBalance) dropdownWalletBalance.textContent = label;
     if (accountWalletBalance) accountWalletBalance.textContent = label;
     if (walletModalBalance) walletModalBalance.textContent = label;
@@ -2151,11 +2154,22 @@
       userDropdown.hidden = true;
       userMenuBtn.setAttribute("aria-expanded", "false");
     }
+    if (navLinks && menuToggle && navLinks.classList.contains("open") && !navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
   });
 
   openAccountBtn.addEventListener("click", openAccountModal);
   if (openWalletBtn) openWalletBtn.addEventListener("click", openWalletModal);
   if (headerWalletBtn) headerWalletBtn.addEventListener("click", openWalletModal);
+  if (menuWalletBtn) {
+    menuWalletBtn.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      openWalletModal();
+    });
+  }
   if (accountTopupBtn) accountTopupBtn.addEventListener("click", openWalletModal);
   if (walletClose) walletClose.addEventListener("click", closeWalletModal);
   if (walletBackBtn) walletBackBtn.addEventListener("click", closeWalletModal);
