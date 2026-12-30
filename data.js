@@ -137,12 +137,12 @@ const SERVICES = [
     downloads: true,
     url: "https://www.flow.com.ar/",
     description:
-      "Nuestro servicio principal: Flow TV Full con Pack Fútbol incluido, TV en vivo, noticias, deportes y on demand. Plan de 1 mes (1 pantalla); a partir de 3 meses incluye hasta 4 dispositivos disponibles. Activación por WhatsApp.",
+      "Nuestro servicio principal: Flow TV Full con Pack Fútbol incluido e incluye prueba. TV en vivo, noticias, deportes y on demand. Plan de 1 mes (1 pantalla); a partir de 3 meses incluye hasta 4 dispositivos disponibles. Activación por WhatsApp.",
     highlights: [
+      "Incluye prueba antes de confirmar",
       "Nuestro servicio principal en Voltra DS",
       "Pack Fútbol incluido en todos los planes",
       "A partir de 3 meses: hasta 4 dispositivos disponibles",
-      "Canales argentinos en vivo + activación por WhatsApp",
     ],
     content: [
       "Liga Profesional (Pack Fútbol)",
@@ -151,11 +151,11 @@ const SERVICES = [
       "Música y festivales en vivo",
     ],
     devices: "Deco Flow, Smart TV, web, Android, iOS, Flow Box",
-    keywords: "flow tv full personal telecom tv en vivo canales cable pack futbol deportes argentina 3 meses 6 meses 4 dispositivos whatsapp principal",
+    keywords: "flow tv full personal telecom tv en vivo canales cable pack futbol deportes argentina 3 meses 6 meses 4 dispositivos whatsapp principal prueba gratis demo",
     plans: [
-      { name: "1 Mes (Pack Fútbol)", priceArs: 9999, quality: "Full HD / 4K", screens: 1, ads: "1 pantalla · Pack Fútbol incluido", period: "/mes" },
-      { name: "3 Meses (Pack Fútbol)", priceArs: 14999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol incluido", period: "/3 meses" },
-      { name: "6 Meses (Pack Fútbol)", priceArs: 24999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol incluido", period: "/6 meses" },
+      { name: "1 Mes (Pack Fútbol)", priceArs: 9999, quality: "Full HD / 4K", screens: 1, ads: "1 pantalla · Pack Fútbol · Incluye prueba", period: "/mes" },
+      { name: "3 Meses (Pack Fútbol)", priceArs: 14999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol · Incluye prueba", period: "/3 meses" },
+      { name: "6 Meses (Pack Fútbol)", priceArs: 24999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol · Incluye prueba", period: "/6 meses" },
     ],
   },
   {
