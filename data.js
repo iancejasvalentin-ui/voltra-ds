@@ -15,9 +15,9 @@ const RESELLER_MIN_QTY = 5; // Compra mínima mayorista por plataforma
 /* Datos de cobro Naranja X (reemplazá por tu Alias / CVU / Titular real) */
 const PAYMENT_CONFIG = Object.freeze({
   provider: "Cualquier banco o billetera (recibe Naranja X)",
-  alias: "", // Ej: "voltrads.nx"
-  cvu: "",   // Ej: "4530000800012345678901" (opcional)
-  holder: "", // Ej: "Valentin ..."
+  alias: "ianvalenn",
+  cvu: "4530000800016262644762",
+  holder: "Valentin Ian Cejas",
   cardNote: "¿Preferís pagar con tarjeta o QR? Pedinos el link de pago por WhatsApp.",
 });
 
