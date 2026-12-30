@@ -14,59 +14,21 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CIZ01zfC_pAEOgd8EVwF1g_3Dn7CRgI
 const EXCHANGE_RATE_ARS_PER_USD = 1200; // Tipo de cambio de referencia solo para conversión visual
 
 const SERVICE_LOGOS = {
-  flow: `<svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
-    <path d="M9 13.5C13.5 9 20.5 9 25 13.5L31 19.5C26.5 24 19.5 24 15 19.5L9 13.5Z" fill="#00f2c3" opacity="0.95"/>
-    <path d="M9 26.5C13.5 22 20.5 22 25 26.5L31 20.5C26.5 16 19.5 16 15 20.5L9 26.5Z" fill="#00b386" opacity="0.88"/>
-    <text x="20" y="24.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff" letter-spacing="-0.4">flow</text>
-  </svg>`,
-  netflix: `<svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
-    <path d="M11 6h5.6v28H11V6z" fill="#b20710"/>
-    <path d="M23.4 6H29v28h-5.6V6z" fill="#b20710"/>
-    <path d="M11 6h5.8L29 34h-5.8L11 6z" fill="#e50914"/>
-  </svg>`,
-  prime: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-    <text x="20" y="20" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff" letter-spacing="-0.2">prime</text>
-    <path d="M8.5 25c6.8 5.2 16.2 5.2 22.8-.2" fill="none" stroke="#00a8e1" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M28.2 23.6l3.4.9-1.1 3.3" fill="none" stroke="#00a8e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`,
-  disney: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-    <path d="M8 15.5C13.5 9.2 24.8 8.8 31 15" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round"/>
-    <text x="16.5" y="26.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">D</text>
-    <path d="M28.5 16.5v9M24 21h9" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
-  </svg>`,
-  max: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-    <text x="20" y="18" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#c4b5fd" letter-spacing="0.4">HBO</text>
-    <text x="20" y="29" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#ffffff" letter-spacing="-0.3">max</text>
-  </svg>`,
-  paramount: `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
-    <path d="M11 27l9-15 9 15H11z" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M15.5 27l4.5-7.5 4.5 7.5" fill="#60a5fa" opacity="0.9"/>
-    <circle cx="20" cy="7.5" r="1.1" fill="#ffffff"/>
-    <circle cx="14.5" cy="9.5" r="1.05" fill="#ffffff"/>
-    <circle cx="25.5" cy="9.5" r="1.05" fill="#ffffff"/>
-    <circle cx="10.2" cy="13.2" r="1" fill="#ffffff"/>
-    <circle cx="29.8" cy="13.2" r="1" fill="#ffffff"/>
-    <path d="M20 30.5v5M17.5 33h5" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
-  </svg>`,
-  appletv: `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
-    <path d="M14.2 13.8c.7-.9 1.9-1.6 3-1.6-.1 1.2-.6 2.3-1.3 3.1-.7.8-1.8 1.4-2.9 1.3.1-1.1.5-2 1.2-2.8z" fill="#ffffff"/>
-    <path d="M19.8 25.8c-.9 1.3-1.9 2.6-3.3 2.6-1.4 0-1.9-.8-3.4-.8-1.5 0-2 .8-3.3.8-1.4 0-2.5-1.4-3.4-2.7-1.9-2.7-3.3-7.6-1.3-11 1-1.6 2.6-2.7 4.4-2.7 1.4 0 2.7.9 3.5.9.8 0 2.4-1.1 4-.9.7 0 2.6.3 3.8 2.1-.1.1-2.3 1.3-2.2 4 .1 3.1 2.7 4.2 2.8 4.2-.1.2-.5 1.5-1.6 3.5z" fill="#ffffff" transform="translate(2.5 -2) scale(0.76)"/>
-    <text x="27.2" y="25.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff" letter-spacing="-0.4">tv</text>
-  </svg>`,
-  spotify: `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
-    <circle cx="20" cy="20" r="15" fill="#1db954"/>
-    <path d="M12.2 15.6c5.4-1.6 11.4-1.3 16.2 1.4" fill="none" stroke="#08120c" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M13.5 20.5c4.5-1.3 9.5-1 13.5 1.3" fill="none" stroke="#08120c" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M14.8 25c3.6-1 7.6-.8 10.8 1.1" fill="none" stroke="#08120c" stroke-width="1.9" stroke-linecap="round"/>
-  </svg>`,
-  youtube: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-    <rect x="4.5" y="9.5" width="31" height="21" rx="6.2" fill="#ff0033"/>
-    <path d="M17.2 15.2l9.4 4.8-9.4 4.8V15.2z" fill="#ffffff"/>
-  </svg>`,
+  flow: "logos/flow.svg",
+  netflix: "logos/netflix.svg",
+  prime: "logos/prime.svg",
+  disney: "logos/disney.svg",
+  max: "logos/max.svg",
+  paramount: "logos/paramount.svg",
+  appletv: "logos/appletv.svg",
+  spotify: "logos/spotify.svg",
+  youtube: "logos/youtube.svg",
 };
 
 function getServiceLogo(id, fallback = "V") {
-  return SERVICE_LOGOS[id] || fallback;
+  const src = SERVICE_LOGOS[id];
+  if (!src) return fallback;
+  return `<img class="real-logo real-logo-${id}" src="${src}" alt="" loading="lazy" decoding="async" />`;
 }
 
 const CATEGORY_LABELS = {
