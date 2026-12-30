@@ -120,6 +120,9 @@
         <button type="button" class="nav-menu-action" id="menu-wallet-btn">
           💰 Mi Saldo <strong id="menu-wallet-balance">$0</strong>
         </button>
+        <button type="button" class="nav-menu-action nav-admin-action" id="menu-admin-btn" hidden>
+          🛡️ Panel Admin
+        </button>
       </nav>
 
       <div class="header-actions">
@@ -164,6 +167,9 @@
             </div>
             <button type="button" class="dropdown-item" id="open-wallet-btn" role="menuitem">
               Mi Saldo (<span id="dropdown-wallet-balance">$0</span>)
+            </button>
+            <button type="button" class="dropdown-item dropdown-admin-item" id="dropdown-admin-btn" role="menuitem" hidden>
+              🛡️ Panel Admin
             </button>
             <button type="button" class="dropdown-item" id="open-account-btn" role="menuitem">
               Mi cuenta y combo guardado
@@ -625,6 +631,124 @@
           <button type="button" class="btn btn-primary" id="reseller-open-combo-btn">
             Ver Mi Combo
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private Admin Panel (ONLY visible & functional for verified admin account in Supabase) -->
+    <section class="section admin-section" id="admin" hidden>
+      <div class="container">
+        <div class="admin-topbar">
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-back-btn">
+            ← Volver a la tienda
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-refresh-btn">
+            ↻ Actualizar datos
+          </button>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <span class="admin-badge">🛡️ Panel Admin Privado</span>
+            <h2>Gestión de <span class="spotlight-accent">Voltra DS</span></h2>
+            <p class="section-desc">Aprobá recargas, cargá saldo a clientes, gestioná pedidos y cupones desde un solo lugar.</p>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid" id="admin-stats-grid">
+          <div class="admin-stat-card"><small>Usuarios</small><strong id="adm-stat-users">0</strong></div>
+          <div class="admin-stat-card"><small>Recargas pendientes</small><strong id="adm-stat-topups">0</strong></div>
+          <div class="admin-stat-card"><small>Pedidos pendientes</small><strong id="adm-stat-orders">0</strong></div>
+          <div class="admin-stat-card"><small>Saldo total usuarios</small><strong id="adm-stat-wallet">$0</strong></div>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Secciones del panel admin">
+          <button type="button" class="admin-tab active" data-admin-tab="recargas">Recargas y Saldo</button>
+          <button type="button" class="admin-tab" data-admin-tab="pedidos">Pedidos</button>
+          <button type="button" class="admin-tab" data-admin-tab="usuarios">Usuarios</button>
+          <button type="button" class="admin-tab" data-admin-tab="cupones">Cupones</button>
+        </div>
+
+        <!-- Tab: Recargas y Saldo -->
+        <div class="admin-panel" data-admin-panel="recargas">
+          <div class="admin-card">
+            <h3>Cargar saldo manual</h3>
+            <form id="admin-credit-form" class="admin-form-grid">
+              <div class="form-field">
+                <label for="adm-credit-email">Email del cliente</label>
+                <input type="email" id="adm-credit-email" placeholder="cliente@gmail.com" list="adm-users-datalist" required />
+                <datalist id="adm-users-datalist"></datalist>
+              </div>
+              <div class="form-field">
+                <label for="adm-credit-amount">Monto ARS</label>
+                <input type="number" id="adm-credit-amount" min="100" max="5000000" step="100" placeholder="10000" inputmode="numeric" required />
+              </div>
+              <div class="form-field">
+                <label for="adm-credit-note">Motivo (opcional)</label>
+                <input type="text" id="adm-credit-note" maxlength="120" placeholder="Carga por transferencia" />
+              </div>
+              <button type="submit" class="btn btn-primary admin-submit-btn" id="adm-credit-btn">+ Acreditar saldo</button>
+            </form>
+            <p class="form-success" id="adm-credit-msg" hidden></p>
+            <p class="form-error" id="adm-credit-err" hidden></p>
+          </div>
+
+          <div class="admin-card">
+            <h3>Solicitudes de recarga pendientes</h3>
+            <div id="adm-pending-topups-list" class="admin-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Pedidos -->
+        <div class="admin-panel" data-admin-panel="pedidos" hidden>
+          <div class="admin-card">
+            <h3>Últimos pedidos</h3>
+            <div id="adm-orders-list" class="admin-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Usuarios -->
+        <div class="admin-panel" data-admin-panel="usuarios" hidden>
+          <div class="admin-card">
+            <h3>Clientes registrados</h3>
+            <div id="adm-users-list" class="admin-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Cupones -->
+        <div class="admin-panel" data-admin-panel="cupones" hidden>
+          <div class="admin-card">
+            <h3>Crear / actualizar cupón</h3>
+            <form id="admin-coupon-form" class="admin-form-grid">
+              <div class="form-field">
+                <label for="adm-cp-code">Código</label>
+                <input type="text" id="adm-cp-code" placeholder="Ej: VOLTRA10" maxlength="32" required />
+              </div>
+              <div class="form-field">
+                <label for="adm-cp-type">Tipo</label>
+                <select id="adm-cp-type">
+                  <option value="percent">Porcentaje (%)</option>
+                  <option value="fixed">Monto fijo ($ ARS)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="adm-cp-value">Valor</label>
+                <input type="number" id="adm-cp-value" min="1" max="1000000" placeholder="10" required />
+              </div>
+              <div class="form-field">
+                <label for="adm-cp-min">Mínimo ARS</label>
+                <input type="number" id="adm-cp-min" min="0" value="0" />
+              </div>
+              <button type="submit" class="btn btn-primary admin-submit-btn">Guardar cupón</button>
+            </form>
+            <p class="form-success" id="adm-cp-msg" hidden></p>
+            <p class="form-error" id="adm-cp-err" hidden></p>
+          </div>
+
+          <div class="admin-card">
+            <h3>Cupones cargados</h3>
+            <div id="adm-coupons-list" class="admin-list"></div>
+          </div>
         </div>
       </div>
     </section>
