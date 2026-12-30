@@ -203,6 +203,10 @@
 
     cardNoteEl.textContent = cfg.cardNote || "";
     cardNoteEl.hidden = !cfg.cardNote;
+
+    if (window.VoltraWallet && typeof window.VoltraWallet.refreshPaymentBox === "function") {
+      window.VoltraWallet.refreshPaymentBox();
+    }
   }
 
   function openPayment() {
