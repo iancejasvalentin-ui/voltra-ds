@@ -3766,6 +3766,59 @@ button {
   }
 }
 
+.combo-fab-btn.bump {
+  animation: cartBump 0.35s ease;
+}
+
+.reseller-grid-full {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.reseller-footer-bar {
+  margin-top: 1.4rem;
+  padding: 1.15rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.reseller-footer-bar strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.reseller-footer-bar span {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.combo-row-wholesale {
+  border-color: rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.wholesale-inline-tag {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 0.25rem;
+}
+
 /* Header Mayorista button next to Mi Combo */
 .reseller-fab-btn {
   display: inline-flex;
