@@ -197,8 +197,23 @@
     ],
   };
 
-  let currentUser = loadSession();
-  let state = loadState(currentUser);
+  /* Supabase Client (Publishable key only — never service_role) */
+  const sb =
+    window.supabase && typeof SUPABASE_URL === "string" && typeof SUPABASE_PUBLISHABLE_KEY === "string"
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+          },
+        })
+      : null;
+
+  let currentUser = null;
+  let state = loadState(null);
+  let lastPendingEmail = "";
+  let cartSyncTimer = null;
+  let cachedOrders = [];
 
   /* DOM References */
   const header = document.getElementById("site-header");
@@ -263,11 +278,26 @@
   const authModal = document.getElementById("auth-modal");
   const authClose = document.getElementById("auth-close");
   const authTabs = document.querySelectorAll(".auth-tab");
+  const authTabsWrap = document.querySelector(".auth-tabs");
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
+  const forgotForm = document.getElementById("forgot-form");
+  const resetForm = document.getElementById("reset-form");
   const loginError = document.getElementById("login-error");
+  const authSuccess = document.getElementById("auth-success");
+  const resendConfirmBtn = document.getElementById("resend-confirm-btn");
+  const forgotPassBtn = document.getElementById("forgot-pass-btn");
+  const backToLoginBtn = document.getElementById("back-to-login-btn");
+  const forgotError = document.getElementById("forgot-error");
+  const forgotSuccess = document.getElementById("forgot-success");
+  const resetError = document.getElementById("reset-error");
+  const resetSuccess = document.getElementById("reset-success");
   const registerError = document.getElementById("register-error");
-  const demoLoginBtn = document.getElementById("demo-login-btn");
+  const registerSuccess = document.getElementById("register-success");
+  const loginSubmitBtn = document.getElementById("login-submit-btn");
+  const registerSubmitBtn = document.getElementById("register-submit-btn");
+  const forgotSubmitBtn = document.getElementById("forgot-submit-btn");
+  const resetSubmitBtn = document.getElementById("reset-submit-btn");
 
   const accountModal = document.getElementById("account-modal");
   const accountClose = document.getElementById("account-close");
@@ -275,6 +305,7 @@
   const accountModalTitle = document.getElementById("account-modal-title");
   const accountEmailText = document.getElementById("account-email-text");
   const accountSummaryBox = document.getElementById("account-summary-box");
+  const accountOrdersList = document.getElementById("account-orders-list");
   const accountWaBtn = document.getElementById("account-wa-btn");
   const accountLogoutBtn = document.getElementById("account-logout-btn");
 
@@ -322,6 +353,22 @@
     }
   }
 
+  function scheduleCloudCartSync() {
+    if (!sb || !currentUser || !currentUser.id) return;
+    clearTimeout(cartSyncTimer);
+    cartSyncTimer = setTimeout(async () => {
+      try {
+        await sb.from("carts").upsert({
+          user_id: currentUser.id,
+          items: sanitizeCombo(state.combo),
+          updated_at: new Date().toISOString(),
+        });
+      } catch {
+        // Keep local isolated copy if offline
+      }
+    }, 350);
+  }
+
   function saveState() {
     try {
       const key = getCartStorageKey(currentUser);
@@ -333,6 +380,139 @@
     } catch {
       // Ignore storage errors
     }
+    scheduleCloudCartSync();
+  }
+
+  async function hydrateAuthenticatedUser(supaUser, eventName) {
+    if (!supaUser || !sb) return;
+    const meta = supaUser.user_metadata || {};
+    let fullName = sanitizeWaText(meta.full_name || supaUser.email.split("@")[0], 60);
+    let phone = sanitizeWaText(meta.phone || "", 24);
+
+    try {
+      const { data: profile } = await sb
+        .from("profiles")
+        .select("full_name, phone")
+        .eq("id", supaUser.id)
+        .maybeSingle();
+      if (profile) {
+        if (profile.full_name) fullName = sanitizeWaText(profile.full_name, 60);
+        if (profile.phone) phone = sanitizeWaText(profile.phone, 24);
+      }
+    } catch {
+      // Use auth metadata fallback
+    }
+
+    currentUser = {
+      id: supaUser.id,
+      name: fullName,
+      email: String(supaUser.email || "").trim().toLowerCase(),
+      phone,
+      emailConfirmed: Boolean(supaUser.email_confirmed_at),
+    };
+
+    // Load strictly isolated DB cart for this user
+    let loadedItems = [];
+    try {
+      const { data: cartRow } = await sb
+        .from("carts")
+        .select("items")
+        .eq("user_id", supaUser.id)
+        .maybeSingle();
+      if (cartRow && Array.isArray(cartRow.items)) {
+        loadedItems = sanitizeCombo(cartRow.items);
+      } else {
+        const localUserState = loadState(currentUser);
+        loadedItems = localUserState.combo;
+      }
+    } catch {
+      loadedItems = loadState(currentUser).combo;
+    }
+
+    state = {
+      ...loadState(currentUser),
+      combo: loadedItems,
+    };
+    renderAll();
+
+    if (eventName === "SIGNED_IN") {
+      const urlHasConfirm =
+        window.location.hash.includes("access_token") ||
+        window.location.search.includes("code=");
+      if (urlHasConfirm) {
+        showToast("¡Email confirmado! Bienvenido a Voltra DS.", "success");
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+  }
+
+  async function loadUserOrders() {
+    cachedOrders = [];
+    if (!sb || !currentUser || !currentUser.id) return [];
+    try {
+      const { data, error } = await sb
+        .from("orders")
+        .select("order_code, total_ars, checksum, status, items, created_at")
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (!error && Array.isArray(data)) {
+        cachedOrders = data;
+      }
+    } catch {
+      cachedOrders = [];
+    }
+    return cachedOrders;
+  }
+
+  function renderOrdersList(orders) {
+    if (!accountOrdersList) return;
+    if (!orders || orders.length === 0) {
+      accountOrdersList.innerHTML = `<div class="order-row-card" style="color:var(--text-muted);">Todavía no enviaste pedidos con tu cuenta.</div>`;
+      return;
+    }
+
+    const statusLabels = {
+      pending: "Pendiente",
+      confirmed: "Confirmado",
+      active: "Activo",
+      cancelled: "Cancelado",
+    };
+
+    accountOrdersList.innerHTML = orders
+      .map((o) => {
+        const itemsText = Array.isArray(o.items)
+          ? o.items.map((it) => `${escapeHtml(it.service_name)} (${escapeHtml(it.plan_name)})`).join(", ")
+          : "";
+        const dateStr = o.created_at
+          ? new Date(o.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })
+          : "";
+        const statusCls = ["active", "confirmed"].includes(o.status) ? o.status : "";
+        return `
+          <div class="order-row-card">
+            <div class="order-row-top">
+              <strong>${escapeHtml(o.order_code)} · #${escapeHtml(o.checksum)}</strong>
+              <span class="order-status-pill ${statusCls}">${escapeHtml(statusLabels[o.status] || "Pendiente")}</span>
+            </div>
+            <div style="color:var(--text-secondary);margin-bottom:0.2rem;">${itemsText}</div>
+            <div style="display:flex;justify-content:space-between;color:var(--text-muted);font-size:0.74rem;">
+              <span>${escapeHtml(dateStr)}</span>
+              <strong style="color:var(--text);">$${Number(o.total_ars || 0).toLocaleString("es-AR")}</strong>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function mapAuthError(err) {
+    const msg = String((err && err.message) || "").toLowerCase();
+    if (msg.includes("invalid login credentials")) return "Correo o contraseña incorrectos.";
+    if (msg.includes("email not confirmed")) return "Primero confirmá tu correo haciendo clic en el enlace que te enviamos.";
+    if (msg.includes("already registered") || msg.includes("user already exists")) return "Ese correo ya está registrado. Probá iniciar sesión.";
+    if (msg.includes("rate limit") || msg.includes("too many requests")) return "Hiciste muchos intentos seguidos. Esperá un momento y volvé a intentar.";
+    if (msg.includes("password")) return "La contraseña debe tener al menos 6 caracteres.";
+    if (msg.includes("email")) return "Ingresá un correo electrónico válido.";
+    return "No pudimos completar la acción. Probá de nuevo en unos segundos.";
   }
 
   function loadUsers() {
@@ -968,6 +1148,9 @@
 
   /* Auth Modals */
   function setAuthTab(tabName) {
+    const isTabView = tabName === "login" || tabName === "register";
+    if (authTabsWrap) authTabsWrap.hidden = !isTabView;
+
     authTabs.forEach((tab) => {
       const active = tab.dataset.authTab === tabName;
       tab.classList.toggle("active", active);
@@ -975,12 +1158,23 @@
     });
     loginForm.hidden = tabName !== "login";
     registerForm.hidden = tabName !== "register";
-    loginError.hidden = true;
-    registerError.hidden = true;
+    forgotForm.hidden = tabName !== "forgot";
+    resetForm.hidden = tabName !== "reset";
+
+    [loginError, registerError, forgotError, resetError, authSuccess, registerSuccess, forgotSuccess, resetSuccess].forEach((el) => {
+      if (el) el.hidden = true;
+    });
+    if (resendConfirmBtn) resendConfirmBtn.hidden = true;
+  }
+
+  function showFormSuccess(el, msg) {
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
   }
 
   function openAuthModal(initialTab = "login") {
-    if (currentUser) {
+    if (currentUser && initialTab !== "reset") {
       openAccountModal();
       return;
     }
@@ -994,7 +1188,7 @@
     document.body.style.overflow = "";
   }
 
-  function openAccountModal() {
+  async function openAccountModal() {
     if (!currentUser) {
       openAuthModal("login");
       return;
@@ -1002,9 +1196,10 @@
     const firstInitial = (currentUser.name.trim().charAt(0) || "V").toUpperCase();
     accountAvatarLg.textContent = firstInitial;
     accountModalTitle.textContent = currentUser.name;
+    const verifiedTag = currentUser.emailConfirmed ? " · Verificado ✓" : "";
     accountEmailText.textContent = currentUser.phone
-      ? `${currentUser.email} · ${currentUser.phone}`
-      : currentUser.email;
+      ? `${currentUser.email}${verifiedTag} · ${currentUser.phone}`
+      : `${currentUser.email}${verifiedTag}`;
 
     let totalArs = 0;
     const cleanItems = sanitizeCombo(state.combo);
@@ -1017,13 +1212,18 @@
 
     accountSummaryBox.innerHTML =
       names.length > 0
-        ? `<div><strong>Carrito aislado de tu cuenta (${names.length}):</strong></div><div style="margin-top:0.35rem;">${names.join(", ")}</div><div style="margin-top:0.55rem;">Pedido: <strong>${escapeHtml(state.orderCode)}</strong> · Total: <strong>${escapeHtml(formatMoney(totalArs))}</strong></div>`
+        ? `<div><strong>Carrito guardado (${names.length}):</strong></div><div style="margin-top:0.35rem;">${names.join(", ")}</div><div style="margin-top:0.55rem;">Total: <strong>${escapeHtml(formatMoney(totalArs))}</strong></div>`
         : `Todavía no guardaste servicios en tu carrito personal.`;
+
+    accountOrdersList.innerHTML = `<div class="order-row-card" style="color:var(--text-muted);">Cargando tus pedidos...</div>`;
 
     userDropdown.hidden = true;
     userMenuBtn.setAttribute("aria-expanded", "false");
     accountModal.hidden = false;
     document.body.style.overflow = "hidden";
+
+    const orders = await loadUserOrders();
+    renderOrdersList(orders);
   }
 
   function closeAccountModal() {
@@ -1036,13 +1236,21 @@
     el.hidden = false;
   }
 
-  function handleLogout() {
-    saveState();
-    saveSession(null);
+  async function handleLogout() {
+    clearTimeout(cartSyncTimer);
+    if (sb) {
+      try {
+        await sb.auth.signOut();
+      } catch {
+        // Proceed with local cleanup
+      }
+    }
+    currentUser = null;
+    cachedOrders = [];
     state = loadState(null);
     renderAll();
     closeAccountModal();
-    showToast("Cerraste sesión. Tu carrito quedó resguardado por separado.");
+    showToast("Cerraste sesión. Tus pedidos quedaron protegidos en tu cuenta.");
   }
 
   /* Drawer */
@@ -1105,8 +1313,38 @@
     showToast(`Cargamos el ${preset.label}.`, "success");
   }
 
-  function openComboWhatsApp() {
-    const msg = getComboMessage();
+  async function openComboWhatsApp() {
+    const cleanItems = sanitizeCombo(state.combo);
+    let msg = getComboMessage();
+    let orderLabel = state.orderCode;
+
+    // If signed in with items, register an immutable server-priced order first!
+    if (sb && currentUser && cleanItems.length > 0) {
+      try {
+        const { data: order, error } = await sb.rpc("create_order", { p_items: cleanItems });
+        if (!error && order && order.order_code) {
+          orderLabel = order.order_code;
+          const lines = [`${getGreetingPrefix()}Quiero confirmar mi pedido en ${BRAND_NAME}:`];
+          lines.push(`Pedido oficial: ${order.order_code}`);
+          lines.push("");
+          lines.push("🛒 *Mi carrito (verificado):*");
+          (order.items || []).forEach((it, idx) => {
+            const screens = it.screens === 1 ? "1 pantalla" : `${it.screens} disp.`;
+            lines.push(`${idx + 1}. *${it.service_name}* — ${it.plan_name} (${screens}): $${Number(it.price_ars).toLocaleString("es-AR")}${it.period || "/mes"}`);
+          });
+          lines.push("");
+          lines.push(`*Total verificado:* $${Number(order.total_ars).toLocaleString("es-AR")}`);
+          lines.push(`Código de verificación: #${order.checksum}`);
+          lines.push("Activación por WhatsApp. ¿Cómo coordinamos el pago?");
+          msg = lines.join("\n");
+          state.orderCode = order.order_code;
+          if (waMessagePreview) waMessagePreview.textContent = msg;
+        }
+      } catch {
+        // Fallback to client message if network error
+      }
+    }
+
     const url = buildWhatsAppUrl(msg);
     if (url === "#") {
       showToast("Configurá un número de WhatsApp válido.");
@@ -1114,8 +1352,8 @@
     }
     window.open(url, "_blank", "noopener,noreferrer");
     showToast(
-      state.combo.length > 0
-        ? `Abriendo WhatsApp (${state.orderCode}) con tu carrito listo.`
+      cleanItems.length > 0
+        ? `Pedido ${orderLabel} listo en WhatsApp.`
         : "Abriendo WhatsApp para consultar.",
       "success"
     );
@@ -1356,24 +1594,45 @@
     });
   });
 
-  demoLoginBtn.addEventListener("click", () => {
-    saveState();
-    const demoUser = {
-      name: "Cliente Demo",
-      email: "demo@voltrads.com",
-      phone: "",
-      isDemo: true,
-    };
-    saveSession(demoUser, true);
-    state = loadState(demoUser);
-    renderAll();
-    closeAuthModal();
-    showToast("Ingresaste como Cliente Demo (carrito aislado).", "success");
+  forgotPassBtn.addEventListener("click", () => {
+    setAuthTab("forgot");
+    const loginEmailVal = document.getElementById("login-email").value.trim();
+    if (loginEmailVal) document.getElementById("forgot-email").value = loginEmailVal;
+  });
+
+  backToLoginBtn.addEventListener("click", () => setAuthTab("login"));
+
+  resendConfirmBtn.addEventListener("click", async () => {
+    if (!sb || !lastPendingEmail) return;
+    resendConfirmBtn.disabled = true;
+    resendConfirmBtn.textContent = "Reenviando...";
+    try {
+      const { error } = await sb.auth.resend({
+        type: "signup",
+        email: lastPendingEmail,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname },
+      });
+      if (error) {
+        showFormError(loginError, mapAuthError(error));
+      } else {
+        showFormSuccess(authSuccess, `Reenviamos el mail de confirmación a ${lastPendingEmail}. Revisá también spam.`);
+      }
+    } finally {
+      resendConfirmBtn.disabled = false;
+      resendConfirmBtn.textContent = "Reenviar mail de confirmación";
+    }
   });
 
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginError.hidden = true;
+    authSuccess.hidden = true;
+    resendConfirmBtn.hidden = true;
+
+    if (!sb) {
+      showFormError(loginError, "El servicio de autenticación no cargó. Recargá la página.");
+      return;
+    }
 
     const lock = getLockoutState();
     if (lock.until > Date.now()) {
@@ -1384,7 +1643,6 @@
 
     const email = document.getElementById("login-email").value.trim().toLowerCase().slice(0, 100);
     const pass = document.getElementById("login-password").value;
-    const remember = document.getElementById("login-remember").checked;
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showFormError(loginError, "Ingresá un correo electrónico válido.");
@@ -1395,42 +1653,43 @@
       return;
     }
 
-    const users = loadUsers();
-    const found = users.find((u) => u.email === email);
-    if (!found) {
-      const next = recordFailedAttempt();
-      const extra = next.until > Date.now() ? " Bloqueo temporal de 60 segundos." : "";
-      showFormError(loginError, `Cuenta no encontrada o contraseña incorrecta.${extra}`);
-      return;
-    }
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = "Ingresando...";
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) {
+        const lowerMsg = String(error.message || "").toLowerCase();
+        if (lowerMsg.includes("email not confirmed")) {
+          lastPendingEmail = email;
+          resendConfirmBtn.hidden = false;
+        } else {
+          recordFailedAttempt();
+        }
+        showFormError(loginError, mapAuthError(error));
+        return;
+      }
 
-    const computed = await hashPassword(pass, found.salt);
-    if (!timingSafeEqual(computed.hash, found.passwordHash)) {
-      const next = recordFailedAttempt();
-      const extra = next.until > Date.now() ? " Bloqueo temporal de 60 segundos." : "";
-      showFormError(loginError, `Cuenta no encontrada o contraseña incorrecta.${extra}`);
-      return;
+      clearLockout();
+      await hydrateAuthenticatedUser(data.user, "LOGIN");
+      loginForm.reset();
+      closeAuthModal();
+      showToast(`¡Hola, ${currentUser.name}!`, "success");
+    } finally {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.textContent = "Iniciar sesión";
     }
-
-    clearLockout();
-    saveState();
-    const sessionUser = {
-      name: found.name,
-      email: found.email,
-      phone: found.phone || "",
-      isDemo: false,
-    };
-    saveSession(sessionUser, remember);
-    state = loadState(sessionUser);
-    loginForm.reset();
-    renderAll();
-    closeAuthModal();
-    showToast(`¡Hola, ${sessionUser.name}!`, "success");
   });
 
   registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     registerError.hidden = true;
+    registerSuccess.hidden = true;
+
+    if (!sb) {
+      showFormError(registerError, "El servicio de autenticación no cargó. Recargá la página.");
+      return;
+    }
+
     const name = sanitizeWaText(document.getElementById("reg-name").value, 60);
     const email = document.getElementById("reg-email").value.trim().toLowerCase().slice(0, 100);
     const phone = sanitizeWaText(document.getElementById("reg-phone").value, 24);
@@ -1449,31 +1708,98 @@
       return;
     }
 
-    const users = loadUsers();
-    if (users.some((u) => u.email === email)) {
-      showFormError(registerError, "Ese correo ya está registrado. Probá iniciar sesión.");
+    registerSubmitBtn.disabled = true;
+    registerSubmitBtn.textContent = "Creando cuenta...";
+    try {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pass,
+        options: {
+          emailRedirectTo: window.location.origin + window.location.pathname,
+          data: { full_name: name, phone },
+        },
+      });
+      if (error) {
+        showFormError(registerError, mapAuthError(error));
+        return;
+      }
+
+      if (data.session && data.user) {
+        await hydrateAuthenticatedUser(data.user, "SIGNUP");
+        registerForm.reset();
+        closeAuthModal();
+        showToast(`¡Cuenta creada en ${BRAND_NAME}!`, "success");
+      } else {
+        lastPendingEmail = email;
+        registerForm.reset();
+        showFormSuccess(
+          registerSuccess,
+          `¡Listo! Te enviamos un mail de confirmación a ${email}. Abrí tu correo (y revisá spam) y tocá el enlace para activar tu cuenta.`
+        );
+        showToast("Revisá tu correo para confirmar la cuenta.", "success");
+      }
+    } finally {
+      registerSubmitBtn.disabled = false;
+      registerSubmitBtn.textContent = "Crear mi cuenta";
+    }
+  });
+
+  forgotForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    forgotError.hidden = true;
+    forgotSuccess.hidden = true;
+    if (!sb) return;
+
+    const email = document.getElementById("forgot-email").value.trim().toLowerCase().slice(0, 100);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showFormError(forgotError, "Ingresá un correo electrónico válido.");
       return;
     }
 
-    const guestCombo = sanitizeCombo(state.combo);
-    const { salt, hash } = await hashPassword(pass);
-    const newUser = { name, email, phone, salt, passwordHash: hash };
-    users.push(newUser);
-    saveUsers(users);
+    forgotSubmitBtn.disabled = true;
+    forgotSubmitBtn.textContent = "Enviando...";
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname,
+      });
+      if (error) {
+        showFormError(forgotError, mapAuthError(error));
+      } else {
+        showFormSuccess(forgotSuccess, "Si el correo existe, te enviamos un enlace para restablecer tu contraseña.");
+      }
+    } finally {
+      forgotSubmitBtn.disabled = false;
+      forgotSubmitBtn.textContent = "Enviar enlace de recuperación";
+    }
+  });
 
-    const sessionUser = { name, email, phone, isDemo: false };
-    saveSession(sessionUser, true);
-    state = {
-      ...loadState(sessionUser),
-      combo: guestCombo,
-      orderCode: generateOrderCode(),
-    };
-    saveState();
+  resetForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    resetError.hidden = true;
+    resetSuccess.hidden = true;
+    if (!sb) return;
 
-    registerForm.reset();
-    renderAll();
-    closeAuthModal();
-    showToast(`¡Cuenta creada en ${BRAND_NAME}!`, "success");
+    const newPassword = document.getElementById("reset-password").value;
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      showFormError(resetError, "La nueva contraseña debe tener entre 6 y 128 caracteres.");
+      return;
+    }
+
+    resetSubmitBtn.disabled = true;
+    resetSubmitBtn.textContent = "Guardando...";
+    try {
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) {
+        showFormError(resetError, mapAuthError(error));
+      } else {
+        resetForm.reset();
+        showFormSuccess(resetSuccess, "¡Contraseña actualizada! Ya podés seguir usando tu cuenta.");
+        setTimeout(closeAuthModal, 1500);
+      }
+    } finally {
+      resetSubmitBtn.disabled = false;
+      resetSubmitBtn.textContent = "Guardar nueva contraseña";
+    }
   });
 
   /* Delegated Actions */
@@ -1524,4 +1850,23 @@
   /* Boot */
   initControls();
   renderAll();
+
+  if (sb) {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        openAuthModal("reset");
+        return;
+      }
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session && session.user) {
+        setTimeout(() => {
+          hydrateAuthenticatedUser(session.user, event);
+        }, 0);
+      } else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        cachedOrders = [];
+        state = loadState(null);
+        renderAll();
+      }
+    });
+  }
 })();
