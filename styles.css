@@ -2451,6 +2451,55 @@ button {
   color: transparent;
 }
 
+.spotlight-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.spotlight-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+}
+
+.spotlight-trial-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #6ee7b7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.spotlight-subline {
+  display: block;
+  font-size: 0.78em;
+  line-height: 1.15;
+}
+
+.preview-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.pill-trial {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+  font-size: 0.66rem;
+  padding: 0.14rem 0.45rem;
+}
+
 .spotlight-desc {
   margin: 0.9rem 0 1.25rem;
   color: var(--text-secondary);
