@@ -4699,6 +4699,91 @@ body.wholesale-view #revendedores {
   }
 }
 
+/* Clean minimal header: always use 3-lines hamburger menu on desktop & mobile */
+.menu-toggle {
+  display: inline-flex !important;
+}
+
+.nav-links {
+  position: fixed;
+  top: calc(var(--header-h) + 0.45rem);
+  right: max(1rem, calc((100vw - var(--container-w)) / 2));
+  left: auto;
+  width: min(300px, calc(100vw - 2rem));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 16px;
+  background: rgba(11, 16, 28, 0.98);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(18px);
+  display: none;
+  z-index: 95;
+}
+
+.nav-links.open {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+
+.nav-links a,
+.nav-links .nav-menu-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.72rem 0.65rem;
+  border-radius: 10px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-links a:hover,
+.nav-links .nav-menu-action:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.nav-links .nav-menu-action {
+  border-bottom: none;
+  margin-top: 0.2rem;
+  color: #6ee7b7;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.nav-links .nav-menu-action strong {
+  font-family: var(--font-display);
+  color: #ecfdf5;
+}
+
+.nav-links .nav-reseller-link {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    width: auto;
+    border-radius: 0 0 16px 16px;
+    padding: 0.6rem 1.25rem 1.15rem;
+  }
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .trust-grid {
