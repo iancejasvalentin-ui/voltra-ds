@@ -500,6 +500,8 @@
   }
 
   /* Wallet / Saldo (Server-authoritative via Supabase RLS) */
+  const WALLET_DISCOUNT_PCT = 5;
+
   function fmtArs(amount) {
     return `$${Math.round(Number(amount) || 0).toLocaleString("es-AR")}`;
   }
@@ -636,14 +638,17 @@
     const subtotal = getCartSubtotalArs();
     const discount = computeCouponDiscountArs(subtotal);
     const finalTotal = Math.max(0, subtotal - discount);
+    const walletDiscount = finalTotal > 0 ? Math.floor((finalTotal * WALLET_DISCOUNT_PCT) / 100) : 0;
+    const walletFinalTotal = Math.max(0, finalTotal - walletDiscount);
 
     if (!currentUser) {
       payWalletBox.hidden = false;
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>¿Tenés <strong>Saldo Voltra DS</strong>?</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-login-btn">Iniciar sesión</button>
+          <span>Pagá con <strong>Saldo Voltra DS</strong> y tené <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-login-btn">Ingresar</button>
         </div>
+        ${finalTotal > 0 ? `<small style="color:#6ee7b7;font-size:0.74rem;">Con saldo te queda en <strong>${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}).</small>` : ""}
       `;
       const loginBtn = document.getElementById("pay-wallet-login-btn");
       if (loginBtn) {
@@ -657,15 +662,15 @@
     }
 
     payWalletBox.hidden = false;
-    const canPayWithWallet = retailItems.length > 0 && wholesaleItems.length === 0 && finalTotal > 0 && walletBalanceArs >= finalTotal;
+    const canPayWithWallet = retailItems.length > 0 && wholesaleItems.length === 0 && walletFinalTotal > 0 && walletBalanceArs >= walletFinalTotal;
     if (canPayWithWallet) {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo disponible</span>
+          <span>Tu saldo · <strong>${WALLET_DISCOUNT_PCT}% OFF extra</strong></span>
           <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong>
         </div>
         <button type="button" class="btn btn-primary btn-full" id="pay-with-wallet-btn">
-          Pagar ${escapeHtml(fmtArs(finalTotal))} con mi Saldo (al instante)
+          Pagar ${escapeHtml(fmtArs(walletFinalTotal))} con Saldo (ahorrás ${escapeHtml(fmtArs(walletDiscount))})
         </button>
       `;
       const btn = document.getElementById("pay-with-wallet-btn");
@@ -680,10 +685,10 @@
     } else {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong></span>
+          <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong> · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
           <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-topup-btn">+ Cargar saldo</button>
         </div>
-        ${finalTotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Te faltan ${escapeHtml(fmtArs(Math.max(0, finalTotal - walletBalanceArs)))} para pagar con saldo o podés transferir abajo.</small>` : ""}
+        ${finalTotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Con saldo te queda en <strong style="color:#6ee7b7;">${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}). Te faltan ${escapeHtml(fmtArs(Math.max(0, walletFinalTotal - walletBalanceArs)))}.</small>` : ""}
       `;
       const tb = document.getElementById("pay-wallet-topup-btn");
       if (tb) {
@@ -724,8 +729,15 @@
       const pm = document.getElementById("payment-modal");
       if (pm) pm.hidden = true;
       document.body.style.overflow = "";
-      showToast(`¡Pagado con saldo! Pedido ${data.order_code} confirmado.`, "success");
-      const msg = `${getGreetingPrefix()}¡Ya pagué con mi *Saldo Voltra DS*!\nPedido confirmado: *${data.order_code}*\nTotal: *${fmtArs(data.total_ars)}*\n¿Me activás los servicios?`;
+      const wDisc = Number(data.wallet_discount_ars) || 0;
+      const wPct = Number(data.wallet_discount_pct) || WALLET_DISCOUNT_PCT;
+      showToast(
+        wDisc > 0
+          ? `¡Pagado con saldo (${wPct}% OFF)! Ahorraste ${fmtArs(wDisc)}. Pedido ${data.order_code}.`
+          : `¡Pagado con saldo! Pedido ${data.order_code} confirmado.`,
+        "success"
+      );
+      const msg = `${getGreetingPrefix()}¡Ya pagué con mi *Saldo Voltra DS* (${wPct}% OFF)!\nPedido confirmado: *${data.order_code}*${wDisc > 0 ? `\nDescuento por saldo: −${fmtArs(wDisc)}` : ""}\nTotal pagado: *${fmtArs(data.total_ars)}*\n¿Me activás los servicios?`;
       window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
     } finally {
       if (btn) {
