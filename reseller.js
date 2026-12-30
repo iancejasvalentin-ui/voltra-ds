@@ -9,11 +9,44 @@
   const STORAGE_KEY = "voltra_ds_reseller_v1";
 
   const gridEl = document.getElementById("reseller-grid");
+  const resellerSection = document.getElementById("revendedores");
+  const resellerBackBtn = document.getElementById("reseller-back-btn");
   const openComboBtnRef = document.getElementById("open-combo-btn");
   const resellerOpenComboBtn = document.getElementById("reseller-open-combo-btn");
   const toastContainer = document.getElementById("toast-container");
+  const headerMayoristaLinks = document.querySelectorAll('a[href="#revendedores"]');
+  const retailNavLinks = document.querySelectorAll('a[href="#inicio"], a[href="#catalogo"], a[href="#como-funciona"], a[href="#combo"], a[href="#comparativa"], a[href="#faq"]');
 
   if (!gridEl || !Array.isArray(SERVICES)) return;
+
+  function showWholesaleView(scrollTop = true) {
+    if (resellerSection) resellerSection.hidden = false;
+    document.body.classList.add("wholesale-view");
+    headerMayoristaLinks.forEach((a) => a.classList.add("active"));
+    const navLinksEl = document.getElementById("nav-links");
+    if (navLinksEl) navLinksEl.classList.remove("open");
+    if (window.location.hash !== "#revendedores") {
+      window.history.pushState({ view: "wholesale" }, "", "#revendedores");
+    }
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showRetailView(targetHash = "") {
+    if (resellerSection) resellerSection.hidden = true;
+    document.body.classList.remove("wholesale-view");
+    headerMayoristaLinks.forEach((a) => a.classList.remove("active"));
+    if (targetHash && targetHash !== "#revendedores") {
+      window.history.replaceState({ view: "retail" }, "", targetHash);
+      const targetEl = document.querySelector(targetHash);
+      if (targetEl) {
+        setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth" }), 20);
+        return;
+      }
+    } else if (window.location.hash === "#revendedores") {
+      window.history.pushState({ view: "retail" }, "", window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   const drafts = {};
   SERVICES.forEach((s) => {
@@ -162,7 +195,7 @@
                 <button type="button" class="qty-btn" data-r-action="inc" data-r-id="${s.id}" aria-label="Sumar 1 cuenta">+</button>
               </div>
               <button type="button" class="btn ${inCart ? "btn-added" : "btn-primary"} btn-sm" data-r-action="toggle" data-r-id="${s.id}">
-                ${inCart ? "✓ En Mi Combo" : `+ Sumar (${MIN_QTY}+)`}
+                ${inCart ? "✓ En Mi Combo" : "+ Sumar"}
               </button>
             </div>
           </article>
@@ -255,6 +288,41 @@
 
   if (resellerOpenComboBtn && openComboBtnRef) {
     resellerOpenComboBtn.addEventListener("click", () => openComboBtnRef.click());
+  }
+
+  if (resellerBackBtn) {
+    resellerBackBtn.addEventListener("click", () => showRetailView("#inicio"));
+  }
+
+  headerMayoristaLinks.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      showWholesaleView(true);
+    });
+  });
+
+  retailNavLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      if (document.body.classList.contains("wholesale-view")) {
+        const hash = link.getAttribute("href") || "#inicio";
+        showRetailView(hash);
+      }
+    });
+  });
+
+  window.addEventListener("popstate", () => {
+    if (window.location.hash === "#revendedores") {
+      showWholesaleView(false);
+    } else {
+      if (resellerSection) resellerSection.hidden = true;
+      document.body.classList.remove("wholesale-view");
+      headerMayoristaLinks.forEach((a) => a.classList.remove("active"));
+    }
+  });
+
+  // Only show Mayorista automatically if user opened URL with #revendedores
+  if (window.location.hash === "#revendedores") {
+    showWholesaleView(false);
   }
 
   document.querySelectorAll("[data-currency]").forEach((btn) => {
