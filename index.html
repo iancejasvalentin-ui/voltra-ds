@@ -461,6 +461,9 @@
             </div>
 
             <div class="summary-actions">
+              <button type="button" class="btn btn-naranjax btn-full" data-open-payment="true">
+                Pagar con Naranja X (0% recargo)
+              </button>
               <button type="button" class="btn btn-whatsapp btn-full" id="wa-combo-btn">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                   <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 13.99c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z" />
@@ -856,12 +859,53 @@
           <strong id="drawer-total">$0</strong>
         </div>
         <div class="drawer-actions">
+          <button type="button" class="btn btn-naranjax btn-full" data-open-payment="true">Pagar con Naranja X</button>
           <button type="button" class="btn btn-whatsapp btn-full" id="drawer-wa-btn">Enviar por WhatsApp</button>
           <button type="button" class="btn btn-primary btn-full" id="drawer-copy-btn">Copiar resumen</button>
           <a href="#combo" class="btn btn-secondary btn-full" id="drawer-goto-combo">Ir a la calculadora</a>
         </div>
       </div>
     </aside>
+  </div>
+
+  <!-- Naranja X Payment Modal -->
+  <div class="modal-backdrop" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title" hidden>
+    <div class="modal-dialog modal-payment">
+      <button type="button" class="modal-close" id="payment-close" aria-label="Cerrar pago">&times;</button>
+
+      <div class="pay-header">
+        <span class="nx-badge">Naranja X · 0% comisión</span>
+        <h2 id="payment-modal-title">Pagá tu pedido</h2>
+        <p>Transferencia directa desde cualquier banco o billetera virtual y activación por WhatsApp.</p>
+      </div>
+
+      <div class="pay-summary" id="pay-summary-items"></div>
+
+      <div class="pay-total-bar">
+        <span>Total exacto a transferir</span>
+        <strong id="pay-total-amount">$0</strong>
+        <button type="button" class="copy-mini-btn" id="pay-copy-amount">Copiar</button>
+      </div>
+
+      <div class="nx-data-card" id="nx-data-card"></div>
+
+      <ol class="pay-steps">
+        <li>Copiá el Alias (o CVU) y el monto exacto.</li>
+        <li>Hacé la transferencia desde tu app bancaria o billetera.</li>
+        <li>Tocá el botón verde abajo para mandarnos la captura del comprobante por WhatsApp.</li>
+      </ol>
+
+      <p class="pay-card-note" id="pay-card-note"></p>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-whatsapp btn-full" id="pay-sent-wa-btn">
+          Ya pagué · Enviar comprobante por WhatsApp
+        </button>
+        <button type="button" class="btn btn-secondary btn-full" id="pay-back-btn">
+          Seguir viendo servicios
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Container -->
@@ -871,5 +915,6 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script src="reseller.js"></script>
+  <script src="payment.js"></script>
 </body>
 </html>
