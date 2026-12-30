@@ -150,6 +150,10 @@
 
         <!-- User Pill (logged in) -->
         <div class="user-menu-wrap" id="user-menu-wrap" hidden>
+          <button type="button" class="wallet-chip-btn" id="header-wallet-btn" aria-label="Ver y cargar mi saldo">
+            <span class="wallet-chip-label">Saldo</span>
+            <strong id="header-wallet-balance">$0</strong>
+          </button>
           <button type="button" class="user-pill" id="user-menu-btn" aria-haspopup="true" aria-expanded="false">
             <span class="user-avatar" id="user-avatar">V</span>
             <span class="user-name-label" id="user-name-label">Usuario</span>
@@ -159,6 +163,9 @@
               <strong id="dropdown-user-name">Usuario</strong>
               <small id="dropdown-user-email">usuario@voltrads.com</small>
             </div>
+            <button type="button" class="dropdown-item" id="open-wallet-btn" role="menuitem">
+              Mi Saldo (<span id="dropdown-wallet-balance">$0</span>)
+            </button>
             <button type="button" class="dropdown-item" id="open-account-btn" role="menuitem">
               Mi cuenta y combo guardado
             </button>
@@ -931,7 +938,22 @@
         <p id="account-email-text">usuario@voltrads.com</p>
       </div>
 
+      <div class="wallet-account-card">
+        <div>
+          <small>Saldo disponible en Voltra DS</small>
+          <strong id="account-wallet-balance">$0</strong>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="account-topup-btn">
+          + Cargar saldo
+        </button>
+      </div>
+
       <div class="account-summary-box" id="account-summary-box"></div>
+
+      <div class="account-orders-section">
+        <h4>Movimientos de saldo</h4>
+        <div id="account-wallet-tx-list" class="account-orders-list"></div>
+      </div>
 
       <div class="account-orders-section">
         <h4>Mis pedidos registrados</h4>
@@ -1005,6 +1027,8 @@
         <button type="button" class="copy-mini-btn" id="pay-copy-amount">Copiar</button>
       </div>
 
+      <div class="pay-wallet-box" id="pay-wallet-box" hidden></div>
+
       <div class="nx-data-card" id="nx-data-card"></div>
 
       <ol class="pay-steps">
@@ -1022,6 +1046,56 @@
         <button type="button" class="btn btn-secondary btn-full" id="pay-back-btn">
           Seguir viendo servicios
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wallet / Saldo Modal -->
+  <div class="modal-backdrop" id="wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title" hidden>
+    <div class="modal-dialog modal-payment">
+      <button type="button" class="modal-close" id="wallet-close" aria-label="Cerrar saldo">&times;</button>
+
+      <div class="pay-header">
+        <span class="nx-badge wallet-badge">Billetera Voltra DS</span>
+        <h2 id="wallet-modal-title">Tu Saldo</h2>
+        <p>Cargá saldo por transferencia (0% comisión) y pagá tus compras en 1 clic sin esperar confirmación.</p>
+      </div>
+
+      <div class="wallet-hero-box">
+        <small>Saldo disponible</small>
+        <strong id="wallet-modal-balance">$0</strong>
+      </div>
+
+      <div class="wallet-presets" role="group" aria-label="Montos rápidos para cargar">
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="5000">$5.000</button>
+        <button type="button" class="wallet-preset-btn active" data-wallet-amount="10000">$10.000</button>
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="15000">$15.000</button>
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="25000">$25.000</button>
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="50000">$50.000</button>
+      </div>
+
+      <div class="form-field wallet-custom-field">
+        <label for="wallet-amount-input">Monto a cargar (ARS · mín. $1.000)</label>
+        <input type="number" id="wallet-amount-input" min="1000" max="1000000" step="500" value="10000" inputmode="numeric" />
+      </div>
+
+      <div class="nx-data-card" id="wallet-transfer-card"></div>
+
+      <p class="form-error" id="wallet-error" role="alert" hidden></p>
+      <p class="form-success" id="wallet-success" role="status" hidden></p>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-whatsapp btn-full" id="wallet-request-btn">
+          Solicitar recarga y avisar por WhatsApp
+        </button>
+        <button type="button" class="btn btn-secondary btn-full" id="wallet-back-btn">
+          Cerrar
+        </button>
+      </div>
+
+      <div class="account-orders-section wallet-history-wrap">
+        <h4>Últimos movimientos</h4>
+        <div id="wallet-tx-list" class="account-orders-list"></div>
       </div>
     </div>
   </div>
