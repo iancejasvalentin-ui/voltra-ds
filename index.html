@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://ckdaskoguhgoflnrsvlc.supabase.co wss://ckdaskoguhgoflnrsvlc.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Voltra DS — Servicios digitales de streaming en Argentina: Netflix, Prime Video, Flow, Disney+, Max, Paramount+, Spotify y más. Armá tu combo, iniciá sesión y consultá por WhatsApp." />
   <title>Voltra DS — Servicios Digitales &amp; Streaming</title>
@@ -688,14 +688,44 @@
         <div class="form-row-inline">
           <label class="checkbox-inline">
             <input type="checkbox" id="login-remember" checked />
-            <span>Recordarme</span>
+            <span>Mantener sesión</span>
           </label>
-          <button type="button" class="link-btn-accent" id="demo-login-btn">Usar cuenta demo</button>
+          <button type="button" class="link-btn-accent" id="forgot-pass-btn">¿Olvidaste tu clave?</button>
         </div>
 
         <p class="form-error" id="login-error" role="alert" hidden></p>
+        <p class="form-success" id="auth-success" role="status" hidden></p>
+        <button type="button" class="btn btn-secondary btn-sm btn-full" id="resend-confirm-btn" hidden>
+          Reenviar mail de confirmación
+        </button>
 
-        <button type="submit" class="btn btn-primary btn-full">Iniciar sesión</button>
+        <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">Iniciar sesión</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" class="auth-form" novalidate hidden>
+        <div class="form-field">
+          <label for="forgot-email">Te enviamos un enlace para restablecer tu clave</label>
+          <input type="email" id="forgot-email" placeholder="tuemail@correo.com" autocomplete="email" required />
+        </div>
+        <p class="form-error" id="forgot-error" role="alert" hidden></p>
+        <p class="form-success" id="forgot-success" role="status" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full" id="forgot-submit-btn">Enviar enlace de recuperación</button>
+        <button type="button" class="btn btn-secondary btn-sm btn-full" id="back-to-login-btn">Volver a iniciar sesión</button>
+      </form>
+
+      <!-- Reset Password Form (shown when returning from recovery email) -->
+      <form id="reset-form" class="auth-form" novalidate hidden>
+        <div class="form-field">
+          <label for="reset-password">Elegí tu nueva contraseña</label>
+          <div class="password-wrap">
+            <input type="password" id="reset-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required />
+            <button type="button" class="toggle-pass" data-toggle-pass="reset-password" aria-label="Mostrar u ocultar contraseña">Ver</button>
+          </div>
+        </div>
+        <p class="form-error" id="reset-error" role="alert" hidden></p>
+        <p class="form-success" id="reset-success" role="status" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full" id="reset-submit-btn">Guardar nueva contraseña</button>
       </form>
 
       <!-- Register Form -->
@@ -724,12 +754,13 @@
         </div>
 
         <p class="form-error" id="register-error" role="alert" hidden></p>
+        <p class="form-success" id="register-success" role="status" hidden></p>
 
-        <button type="submit" class="btn btn-primary btn-full">Crear mi cuenta</button>
+        <button type="submit" class="btn btn-primary btn-full" id="register-submit-btn">Crear mi cuenta</button>
       </form>
 
       <p class="auth-demo-note">
-        Modo demostración local: tu cuenta se guarda únicamente en este navegador (no se envía a servidores externos).
+        Cuenta real protegida con Supabase Auth · Te enviamos un mail de confirmación para activar tu cuenta.
       </p>
     </div>
   </div>
@@ -745,6 +776,11 @@
       </div>
 
       <div class="account-summary-box" id="account-summary-box"></div>
+
+      <div class="account-orders-section">
+        <h4>Mis pedidos registrados</h4>
+        <div id="account-orders-list" class="account-orders-list"></div>
+      </div>
 
       <div class="drawer-actions">
         <button type="button" class="btn btn-whatsapp btn-full" id="account-wa-btn">
@@ -785,6 +821,7 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
