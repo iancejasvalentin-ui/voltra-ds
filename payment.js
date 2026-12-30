@@ -175,7 +175,7 @@
     } else {
       nxCardEl.innerHTML = `
         <div class="nx-pending-note">
-          <strong style="color:#fdba74;">Pago por transferencia Naranja X (0% comisión)</strong><br />
+          <strong style="color:#fdba74;">Pagá desde cualquier banco o billetera (0% comisión)</strong><br />
           Tocá el botón verde abajo para pedir el <strong>Alias / CVU</strong> al instante y confirmar tu pedido por WhatsApp.
         </div>
       `;
@@ -221,7 +221,7 @@
     sentWaBtn.addEventListener("click", () => {
       if (!SAFE_WA) return;
       const { lines, totalArs } = getActiveCartLines();
-      const msgLines = [`Hola ${BRAND_NAME}! Quiero pagar por *Naranja X* (transferencia):`];
+      const msgLines = [`Hola ${BRAND_NAME}! Quiero pagar mi pedido por *transferencia*:`];
       if (lines.length > 0) {
         msgLines.push("");
         msgLines.push("🛒 *Mi pedido:*");
@@ -234,7 +234,7 @@
       msgLines.push(
         cfg.alias || cfg.cvu
           ? "Ya realicé la transferencia, te adjunto el comprobante para activar:"
-          : "Pasame el Alias/CVU de Naranja X así te transfiero y te envío el comprobante."
+          : "Pasame el Alias/CVU así te transfiero y te envío el comprobante."
       );
       const url = `https://wa.me/${SAFE_WA}?text=${encodeURIComponent(msgLines.join("\n"))}`;
       window.open(url, "_blank", "noopener,noreferrer");
