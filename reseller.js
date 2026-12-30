@@ -24,6 +24,9 @@
     const comboSec = document.getElementById("combo");
     if (comboSec) comboSec.hidden = true;
     document.body.classList.remove("cart-view");
+    const adminSec = document.getElementById("admin");
+    if (adminSec) adminSec.hidden = true;
+    document.body.classList.remove("admin-view");
     if (openComboBtnRef) openComboBtnRef.classList.remove("active");
     document.querySelectorAll('a[href="#combo"]').forEach((a) => a.classList.remove("active"));
 
