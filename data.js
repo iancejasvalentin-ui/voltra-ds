@@ -8,6 +8,8 @@ const BRAND_NAME = "Voltra DS";
 const WHATSAPP_NUMBER = "5491178274790"; // Número oficial de WhatsApp Business Voltra DS
 const INSTAGRAM_URL = "https://www.instagram.com/somosveltriads/";
 const INSTAGRAM_HANDLE = "@somosveltriads";
+const SUPABASE_URL = "https://ckdaskoguhgoflnrsvlc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CIZ01zfC_pAEOgd8EVwF1g_3Dn7CRgI";
 
 const EXCHANGE_RATE_ARS_PER_USD = 1200; // Tipo de cambio de referencia solo para conversión visual
 
