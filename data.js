@@ -10,6 +10,7 @@ const INSTAGRAM_URL = "https://www.instagram.com/somosveltriads/";
 const INSTAGRAM_HANDLE = "@somosveltriads";
 const SUPABASE_URL = "https://ckdaskoguhgoflnrsvlc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CIZ01zfC_pAEOgd8EVwF1g_3Dn7CRgI";
+const RESELLER_MIN_QTY = 5; // Compra mínima mayorista por plataforma
 
 const EXCHANGE_RATE_ARS_PER_USD = 1200; // Tipo de cambio de referencia solo para conversión visual
 
@@ -75,8 +76,8 @@ const SERVICES = [
     devices: "Smart TV, web, Android, iOS, PlayStation, Xbox, Chromecast",
     keywords: "netflix series peliculas originales 4k hdr juegos stranger things eternauta",
     plans: [
-      { name: "Pantalla", priceArs: 11999, quality: "4K UHD + HDR", screens: 1, ads: "1 pantalla", period: "/mes" },
-      { name: "Cuenta Completa", priceArs: 14499, quality: "4K UHD + HDR", screens: 4, ads: "Cuenta completa", period: "/mes" },
+      { name: "Pantalla", priceArs: 11999, resellerPriceArs: 9499, quality: "4K UHD + HDR", screens: 1, ads: "1 pantalla", period: "/mes" },
+      { name: "Cuenta Completa", priceArs: 14499, resellerPriceArs: 11499, quality: "4K UHD + HDR", screens: 4, ads: "Cuenta completa", period: "/mes" },
     ],
   },
   {
@@ -115,9 +116,9 @@ const SERVICES = [
     devices: "Deco Flow, Smart TV, web, Android, iOS, Flow Box",
     keywords: "flow tv full personal telecom tv en vivo canales cable pack futbol deportes argentina 3 meses 6 meses 4 dispositivos whatsapp principal prueba gratis demo",
     plans: [
-      { name: "1 Mes (Pack Fútbol)", priceArs: 9999, quality: "Full HD / 4K", screens: 1, ads: "1 pantalla · Pack Fútbol · Incluye prueba", period: "/mes" },
-      { name: "3 Meses (Pack Fútbol)", priceArs: 14999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol · Incluye prueba", period: "/3 meses" },
-      { name: "6 Meses (Pack Fútbol)", priceArs: 24999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol · Incluye prueba", period: "/6 meses" },
+      { name: "1 Mes (Pack Fútbol)", priceArs: 9999, resellerPriceArs: 7999, quality: "Full HD / 4K", screens: 1, ads: "1 pantalla · Pack Fútbol · Incluye prueba", period: "/mes" },
+      { name: "3 Meses (Pack Fútbol)", priceArs: 14999, resellerPriceArs: 11999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol · Incluye prueba", period: "/3 meses" },
+      { name: "6 Meses (Pack Fútbol)", priceArs: 24999, resellerPriceArs: 19999, quality: "Full HD / 4K", screens: 4, ads: "4 dispositivos · Pack Fútbol · Incluye prueba", period: "/6 meses" },
     ],
   },
   {
@@ -156,7 +157,7 @@ const SERVICES = [
     devices: "Smart TV, Fire TV, web, Android, iOS, consolas",
     keywords: "prime video amazon peliculas series 4k hdr economico the boys fallout",
     plans: [
-      { name: "Cuenta Completa", priceArs: 9999, quality: "4K UHD + HDR", screens: 3, ads: "Cuenta completa", period: "/mes" },
+      { name: "Cuenta Completa", priceArs: 9999, resellerPriceArs: 7999, quality: "4K UHD + HDR", screens: 3, ads: "Cuenta completa", period: "/mes" },
     ],
   },
   {
@@ -194,8 +195,8 @@ const SERVICES = [
     devices: "Smart TV, web, Android, iOS, Chromecast, consolas",
     keywords: "disney plus star espn futbol formula 1 f1 libertadores marvel pixar simpson 4k deportes",
     plans: [
-      { name: "Pantalla", priceArs: 7999, quality: "4K UHD + HDR", screens: 1, ads: "1 pantalla + ESPN", period: "/mes" },
-      { name: "Cuenta Completa", priceArs: 16999, quality: "4K UHD + HDR", screens: 4, ads: "Cuenta completa + ESPN", period: "/mes" },
+      { name: "Pantalla", priceArs: 7999, resellerPriceArs: 6499, quality: "4K UHD + HDR", screens: 1, ads: "1 pantalla + ESPN", period: "/mes" },
+      { name: "Cuenta Completa", priceArs: 16999, resellerPriceArs: 13499, quality: "4K UHD + HDR", screens: 4, ads: "Cuenta completa + ESPN", period: "/mes" },
     ],
   },
   {
@@ -234,7 +235,7 @@ const SERVICES = [
     devices: "Smart TV, web, Android, iOS, PlayStation, Xbox",
     keywords: "hbo max warner dc harry potter last of us house of the dragon 4k series cine",
     plans: [
-      { name: "Mensual", priceArs: 4999, quality: "4K UHD + HDR", screens: 4, ads: "Activación por WhatsApp", period: "/mes" },
+      { name: "Mensual", priceArs: 4999, resellerPriceArs: 3999, quality: "4K UHD + HDR", screens: 4, ads: "Activación por WhatsApp", period: "/mes" },
     ],
   },
   {
@@ -273,7 +274,7 @@ const SERVICES = [
     devices: "Smart TV, web, Android, iOS, Chromecast",
     keywords: "paramount plus telefe showtime nickelodeon south park barato peliculas series",
     plans: [
-      { name: "Mensual", priceArs: 4999, quality: "Full HD (1080p)", screens: 2, ads: "Sin anuncios · Activación por WhatsApp", period: "/mes" },
+      { name: "Mensual", priceArs: 4999, resellerPriceArs: 3999, quality: "Full HD (1080p)", screens: 2, ads: "Sin anuncios · Activación por WhatsApp", period: "/mes" },
     ],
   },
   {
@@ -312,7 +313,7 @@ const SERVICES = [
     devices: "Apple TV, iPhone, iPad, Mac, Smart TV, web, consolas",
     keywords: "apple tv plus severance ted lasso silo 4k hdr calidad original familia",
     plans: [
-      { name: "Mensual", priceArs: 14999, quality: "4K Dolby Vision", screens: 6, ads: "Sin anuncios · Activación por WhatsApp", period: "/mes" },
+      { name: "Mensual", priceArs: 14999, resellerPriceArs: 11999, quality: "4K Dolby Vision", screens: 6, ads: "Sin anuncios · Activación por WhatsApp", period: "/mes" },
     ],
   },
   {
@@ -350,7 +351,7 @@ const SERVICES = [
     devices: "Android, iOS, PC, Mac, web, Smart TV, Auto, consolas",
     keywords: "spotify musica podcasts audio playlists de por vida pago unico rock cumbia trap",
     plans: [
-      { name: "De por vida", priceArs: 14999, quality: "Audio Muy Alta", screens: 1, ads: "Pago único · Sin anuncios", period: " único" },
+      { name: "De por vida", priceArs: 14999, resellerPriceArs: 11999, quality: "Audio Muy Alta", screens: 1, ads: "Pago único · Sin anuncios", period: " único" },
     ],
   },
   {
@@ -388,7 +389,7 @@ const SERVICES = [
     devices: "Smart TV, web, Android, iOS, consolas, Chromecast",
     keywords: "youtube premium musica sin anuncios video segundo plano 4k podcasts 3 meses a dominio",
     plans: [
-      { name: "A dominio (3 Meses)", priceArs: 7999, quality: "1080p Enhanced / 4K", screens: 1, ads: "3 meses · Incluye YT Music", period: "/3 meses" },
+      { name: "A dominio (3 Meses)", priceArs: 7999, resellerPriceArs: 6499, quality: "1080p Enhanced / 4K", screens: 1, ads: "3 meses · Incluye YT Music", period: "/3 meses" },
     ],
   },
 ];
