@@ -586,9 +586,16 @@
       : `Hola ${BRAND_NAME}! `;
   }
 
+  function getWholesaleItems() {
+    return window.VoltraReseller && typeof window.VoltraReseller.getItems === "function"
+      ? window.VoltraReseller.getItems()
+      : [];
+  }
+
   function getComboMessage() {
     const cleanItems = sanitizeCombo(state.combo);
-    if (cleanItems.length === 0) {
+    const wholesaleItems = getWholesaleItems();
+    if (cleanItems.length === 0 && wholesaleItems.length === 0) {
       return `${getGreetingPrefix()}Quería consultar por los planes y combos disponibles (Flow TV Full, Netflix, Disney+, Prime Video, etc.).`;
     }
 
@@ -597,18 +604,35 @@
     lines.push(`Pedido: ${state.orderCode}`);
     lines.push("");
     lines.push("🛒 *Mi carrito:*");
-    cleanItems.forEach((entry, i) => {
+
+    let n = 1;
+    cleanItems.forEach((entry) => {
       const s = getServiceById(entry.id);
       const plan = s.plans[entry.planIndex];
       totalArs += plan.priceArs;
       const period = plan.period || "/mes";
       const screens = plan.screens === 1 ? "1 pantalla" : `${plan.screens} disp.`;
-      lines.push(`${i + 1}. *${s.name}* — ${plan.name} (${screens}): ${formatMoney(plan.priceArs)}${period}`);
+      lines.push(`${n++}. *${s.name}* — ${plan.name} (${screens}): ${formatMoney(plan.priceArs)}${period}`);
     });
-    const checksum = computeCartChecksum(cleanItems);
+
+    if (wholesaleItems.length > 0) {
+      lines.push("");
+      lines.push("💼 *Lotes Mayoristas (mín. 5 u.):*");
+      wholesaleItems.forEach((entry) => {
+        const s = getServiceById(entry.id);
+        const plan = s.plans[entry.planIndex];
+        const unitW = typeof plan.resellerPriceArs === "number" ? plan.resellerPriceArs : plan.priceArs;
+        const subW = unitW * entry.qty;
+        totalArs += subW;
+        lines.push(`${n++}. *${s.name}* (Mayorista) — ${plan.name} × *${entry.qty} cuentas* (${formatMoney(unitW)} c/u): ${formatMoney(subW)}`);
+      });
+    }
+
     lines.push("");
     lines.push(`*Total del carrito:* ${formatMoney(totalArs)}`);
-    lines.push(`Código de verificación: #${checksum}`);
+    if (wholesaleItems.length === 0) {
+      lines.push(`Código de verificación: #${computeCartChecksum(cleanItems)}`);
+    }
     lines.push("Activación por WhatsApp. ¿Cómo coordinamos el pago?");
     return lines.join("\n");
   }
@@ -841,24 +865,26 @@
       .join("");
   }
 
-  /* Render Combo Calculator + Drawer */
+  /* Render Combo Calculator + Drawer (Unified: Retail + Wholesale) */
   function renderCombo() {
-    headerComboCount.textContent = String(state.combo.length);
-    drawerSubtitle.textContent = `${state.combo.length} ${
-      state.combo.length === 1 ? "plataforma seleccionada" : "plataformas seleccionadas"
+    const wholesaleItems = getWholesaleItems();
+    const totalCount = state.combo.length + wholesaleItems.length;
+    headerComboCount.textContent = String(totalCount);
+    drawerSubtitle.textContent = `${totalCount} ${
+      totalCount === 1 ? "ítem en tu carrito" : "ítems en tu carrito"
     }`;
 
-    if (state.combo.length === 0) {
+    if (totalCount === 0) {
       const emptyMarkup = `
         <div class="combo-empty">
           <strong>Todavía no sumaste servicios</strong>
-          <span>Hacé clic en "+ Sumar al combo" en cualquier plataforma o elegí un pack rápido arriba.</span>
+          <span>Hacé clic en "+ Sumar al combo" o en el apartado Mayorista para agregar productos.</span>
         </div>
       `;
       comboItemsEl.innerHTML = emptyMarkup;
       drawerItems.innerHTML = emptyMarkup;
     } else {
-      const rowsMarkup = state.combo
+      const retailMarkup = state.combo
         .map((entry) => {
           const s = getServiceById(entry.id);
           const safeIndex = Math.min(entry.planIndex, s.plans.length - 1);
@@ -886,6 +912,39 @@
         })
         .join("");
 
+      const wholesaleMarkup = wholesaleItems
+        .map((entry) => {
+          const s = getServiceById(entry.id);
+          const safeIndex = Math.min(entry.planIndex, s.plans.length - 1);
+          const plan = s.plans[safeIndex];
+          const unitW = typeof plan.resellerPriceArs === "number" ? plan.resellerPriceArs : plan.priceArs;
+          const subW = unitW * entry.qty;
+          const options = s.plans
+            .map(
+              (p, i) => {
+                const pw = typeof p.resellerPriceArs === "number" ? p.resellerPriceArs : p.priceArs;
+                return `<option value="${i}" ${i === safeIndex ? "selected" : ""}>${p.name} — ${formatMoney(pw)} c/u (${entry.qty} u.)</option>`;
+              }
+            )
+            .join("");
+
+          return `
+            <div class="combo-row combo-row-wholesale" style="--brand-color: ${s.color};">
+              <div class="service-badge logo-svg" aria-hidden="true">${getServiceLogo(s.id, s.short)}</div>
+              <div class="combo-row-info">
+                <h4>${s.name} <span class="wholesale-inline-tag">Mayorista · ${entry.qty} u.</span></h4>
+                <select class="combo-plan-select" data-action="change-reseller-plan" data-id="${s.id}" aria-label="Elegir plan mayorista de ${s.name}">
+                  ${options}
+                </select>
+              </div>
+              <div class="combo-row-price">${formatMoney(subW)}<small style="display:block;font-size:0.7rem;color:#6ee7b7;font-weight:600;">${formatMoney(unitW)} c/u</small></div>
+              <button type="button" class="remove-btn" data-action="remove-reseller" data-id="${s.id}" aria-label="Quitar ${s.name} mayorista">&times;</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      const rowsMarkup = retailMarkup + wholesaleMarkup;
       comboItemsEl.innerHTML = rowsMarkup;
       drawerItems.innerHTML = rowsMarkup;
     }
@@ -912,14 +971,33 @@
       catTotals[s.category] = (catTotals[s.category] || 0) + plan.priceArs;
     });
 
+    wholesaleItems.forEach((entry) => {
+      const s = getServiceById(entry.id);
+      const safeIndex = Math.min(entry.planIndex, s.plans.length - 1);
+      const plan = s.plans[safeIndex];
+      const unitW = typeof plan.resellerPriceArs === "number" ? plan.resellerPriceArs : plan.priceArs;
+      const subW = unitW * entry.qty;
+      totalBaseArs += subW;
+      totalScreens += plan.screens * entry.qty;
+      const rank = qualityRank(plan.quality);
+      if (rank > bestQualityRank) {
+        bestQualityRank = rank;
+        bestQualityLabel = rank === 4 ? "4K UHD" : rank === 3 ? "Full HD" : rank === 2 ? "HD" : "Audio";
+      }
+      catTotals[s.category] = (catTotals[s.category] || 0) + subW;
+    });
+
     const formattedMonthly = formatMoney(totalBaseArs);
     const formattedAnnual = formatMoney(totalBaseArs * 12);
 
     summaryMonthly.textContent = formattedMonthly;
-    summaryAnnual.textContent = `Equivale a ${formattedAnnual} por año`;
+    summaryAnnual.textContent =
+      wholesaleItems.length > 0
+        ? "Incluye productos minoristas y lotes mayoristas"
+        : `Equivale a ${formattedAnnual} por año`;
     drawerTotal.textContent = formattedMonthly;
 
-    metricCount.textContent = String(state.combo.length);
+    metricCount.textContent = String(totalCount);
     metricScreens.textContent = String(totalScreens);
     metricQuality.textContent = bestQualityLabel;
 
@@ -1321,8 +1399,8 @@
     let msg = getComboMessage();
     let orderLabel = state.orderCode;
 
-    // If signed in with items, register an immutable server-priced order first!
-    if (sb && currentUser && cleanItems.length > 0) {
+    // If signed in with retail-only items, register an immutable server-priced order first!
+    if (sb && currentUser && cleanItems.length > 0 && getWholesaleItems().length === 0) {
       try {
         const { data: order, error } = await sb.rpc("create_order", { p_items: cleanItems });
         if (!error && order && order.order_code) {
@@ -1524,8 +1602,10 @@
   });
 
   clearComboBtn.addEventListener("click", () => {
-    if (state.combo.length === 0) return;
+    const hasWholesale = getWholesaleItems().length > 0;
+    if (state.combo.length === 0 && !hasWholesale) return;
     state.combo = [];
+    if (window.VoltraReseller) window.VoltraReseller.clear();
     saveState();
     renderAll();
     showToast("Vaciaste tu combo.");
@@ -1817,6 +1897,9 @@
       toggleCombo(id);
     } else if (action === "remove-combo") {
       removeFromCombo(id);
+    } else if (action === "remove-reseller") {
+      if (window.VoltraReseller) window.VoltraReseller.remove(id);
+      showToast("Quitaste el lote mayorista de Mi Combo.");
     } else if (action === "select-plan") {
       setPlan(id, Number(plan));
     }
@@ -1824,8 +1907,18 @@
 
   document.addEventListener("change", (e) => {
     const selectEl = e.target.closest('[data-action="change-plan"]');
-    if (!selectEl) return;
-    setPlan(selectEl.dataset.id, Number(selectEl.value));
+    if (selectEl) {
+      setPlan(selectEl.dataset.id, Number(selectEl.value));
+      return;
+    }
+    const rSelect = e.target.closest('[data-action="change-reseller-plan"]');
+    if (rSelect && window.VoltraReseller) {
+      window.VoltraReseller.setPlan(rSelect.dataset.id, Number(rSelect.value));
+    }
+  });
+
+  window.addEventListener("voltra:reseller-changed", () => {
+    renderCombo();
   });
 
   /* Modal & Drawer Controls */
