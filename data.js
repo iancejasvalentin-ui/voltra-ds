@@ -14,11 +14,11 @@ const RESELLER_MIN_QTY = 5; // Compra mínima mayorista por plataforma
 
 /* Datos de cobro Naranja X (reemplazá por tu Alias / CVU / Titular real) */
 const PAYMENT_CONFIG = Object.freeze({
-  provider: "Naranja X",
+  provider: "Cualquier banco o billetera (recibe Naranja X)",
   alias: "", // Ej: "voltrads.nx"
   cvu: "",   // Ej: "4530000800012345678901" (opcional)
   holder: "", // Ej: "Valentin ..."
-  cardNote: "¿Preferís pagar con tarjeta? Pedinos un link de pago de Naranja X por WhatsApp.",
+  cardNote: "¿Preferís pagar con tarjeta o QR? Pedinos el link de pago por WhatsApp.",
 });
 
 const EXCHANGE_RATE_ARS_PER_USD = 1200; // Tipo de cambio de referencia solo para conversión visual
