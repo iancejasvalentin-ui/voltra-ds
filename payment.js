@@ -164,10 +164,10 @@
         parts.push(`
           <div class="nx-field">
             <div class="nx-field-info">
-              <small>CVU</small>
+              <small>CBU / CVU</small>
               <strong>${esc(cfg.cvu)}</strong>
             </div>
-            <button type="button" class="copy-mini-btn" data-copy-val="${esc(cfg.cvu)}" data-copy-label="CVU">Copiar</button>
+            <button type="button" class="copy-mini-btn" data-copy-val="${esc(cfg.cvu)}" data-copy-label="CBU / CVU">Copiar</button>
           </div>
         `);
       }
