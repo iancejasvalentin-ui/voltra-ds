@@ -3766,6 +3766,64 @@ button {
   }
 }
 
+/* Header Mayorista button next to Mi Combo */
+.reseller-fab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.1);
+  color: #d1fae5;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.reseller-fab-btn:hover {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.68);
+  transform: translateY(-1px);
+}
+
+.reseller-badge-count {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+}
+
+.reseller-fab-btn.bump {
+  animation: cartBump 0.35s ease;
+}
+
+@keyframes cartBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.drawer-savings-row {
+  margin-top: -0.55rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+}
+
+.drawer-savings-row strong {
+  font-size: 0.95rem;
+  color: #6ee7b7;
+}
+
+@media (max-width: 720px) {
+  .reseller-btn-label {
+    display: none;
+  }
+
+  .reseller-fab-btn {
+    padding: 0.44rem 0.62rem;
+    font-size: 0.82rem;
+  }
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .trust-grid {
