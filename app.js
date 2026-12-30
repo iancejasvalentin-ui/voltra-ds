@@ -214,6 +214,8 @@
   let lastPendingEmail = "";
   let cartSyncTimer = null;
   let cachedOrders = [];
+  let appliedCoupon = null;
+  let couponFeedback = { text: "", variant: "" };
 
   /* DOM References */
   const header = document.getElementById("site-header");
@@ -261,6 +263,28 @@
   const drawerWaBtn = document.getElementById("drawer-wa-btn");
   const drawerCopyBtn = document.getElementById("drawer-copy-btn");
   const drawerGotoCombo = document.getElementById("drawer-goto-combo");
+
+  /* Coupon DOM */
+  const couponInputs = [
+    document.getElementById("combo-coupon-input"),
+    document.getElementById("drawer-coupon-input"),
+  ].filter(Boolean);
+  const couponApplyBtns = [
+    document.getElementById("combo-coupon-apply"),
+    document.getElementById("drawer-coupon-apply"),
+  ].filter(Boolean);
+  const couponPills = [
+    document.getElementById("combo-coupon-pill"),
+    document.getElementById("drawer-coupon-pill"),
+  ].filter(Boolean);
+  const couponPillTexts = [
+    document.getElementById("combo-coupon-pill-text"),
+    document.getElementById("drawer-coupon-pill-text"),
+  ].filter(Boolean);
+  const couponMsgs = [
+    document.getElementById("combo-coupon-msg"),
+    document.getElementById("drawer-coupon-msg"),
+  ].filter(Boolean);
 
   /* Auth DOM */
   const openAuthBtn = document.getElementById("open-auth-btn");
@@ -592,6 +616,146 @@
       : [];
   }
 
+  function getCartSubtotalArs() {
+    let total = 0;
+    sanitizeCombo(state.combo).forEach((entry) => {
+      const s = getServiceById(entry.id);
+      if (s) total += s.plans[entry.planIndex].priceArs;
+    });
+    getWholesaleItems().forEach((entry) => {
+      const s = getServiceById(entry.id);
+      if (!s) return;
+      const plan = s.plans[Math.min(entry.planIndex, s.plans.length - 1)];
+      const unitW = typeof plan.resellerPriceArs === "number" ? plan.resellerPriceArs : plan.priceArs;
+      total += unitW * entry.qty;
+    });
+    return total;
+  }
+
+  function computeCouponDiscountArs(subtotalArs) {
+    if (!appliedCoupon || subtotalArs <= 0) return 0;
+    if (subtotalArs < (appliedCoupon.min_total_ars || 0)) return 0;
+    if (appliedCoupon.discount_type === "percent") {
+      return Math.min(subtotalArs, Math.floor((subtotalArs * appliedCoupon.discount_value) / 100));
+    }
+    if (appliedCoupon.discount_type === "fixed") {
+      return Math.min(subtotalArs, appliedCoupon.discount_value);
+    }
+    return 0;
+  }
+
+  function renderCouponUI(subtotalArs) {
+    const discountArs = computeCouponDiscountArs(subtotalArs);
+    if (appliedCoupon && subtotalArs > 0 && subtotalArs < (appliedCoupon.min_total_ars || 0)) {
+      appliedCoupon = null;
+      couponFeedback = {
+        text: "Quitamos el cupón porque tu carrito bajó del monto mínimo.",
+        variant: "error",
+      };
+    }
+
+    couponPills.forEach((pill, i) => {
+      if (appliedCoupon && discountArs > 0) {
+        pill.hidden = false;
+        if (couponPillTexts[i]) {
+          couponPillTexts[i].textContent = `${appliedCoupon.code} (${appliedCoupon.label}) · −${formatMoney(discountArs)}`;
+        }
+      } else {
+        pill.hidden = true;
+      }
+    });
+
+    couponMsgs.forEach((el) => {
+      if (couponFeedback.text) {
+        el.hidden = false;
+        el.textContent = couponFeedback.text;
+        el.className = `coupon-feedback ${couponFeedback.variant || ""}`.trim();
+      } else {
+        el.hidden = true;
+        el.textContent = "";
+      }
+    });
+  }
+
+  async function applyCouponCode(rawCode) {
+    const code = String(rawCode || "").trim().toUpperCase();
+    const subtotalArs = getCartSubtotalArs();
+
+    if (!code) {
+      couponFeedback = { text: "Escribí un código de cupón.", variant: "error" };
+      renderCouponUI(subtotalArs);
+      return;
+    }
+
+    if (subtotalArs <= 0) {
+      couponFeedback = { text: "Primero sumá al menos un servicio al carrito.", variant: "error" };
+      renderCouponUI(subtotalArs);
+      return;
+    }
+
+    if (!/^[A-Z0-9_-]{2,32}$/.test(code)) {
+      couponFeedback = { text: "Cupón no válido o vencido.", variant: "error" };
+      renderCouponUI(subtotalArs);
+      return;
+    }
+
+    couponApplyBtns.forEach((b) => {
+      b.disabled = true;
+      b.textContent = "...";
+    });
+
+    try {
+      if (!sb) {
+        appliedCoupon = null;
+        couponFeedback = { text: "Cupón no válido o vencido.", variant: "error" };
+      } else {
+        const { data, error } = await sb.rpc("validate_coupon", {
+          p_code: code,
+          p_subtotal_ars: subtotalArs,
+        });
+        if (error || !data || !data.valid) {
+          appliedCoupon = null;
+          couponFeedback = {
+            text: (data && data.message) || "Cupón no válido o vencido.",
+            variant: "error",
+          };
+        } else {
+          appliedCoupon = {
+            code: data.code,
+            discount_type: data.discount_type,
+            discount_value: data.discount_value,
+            min_total_ars: data.min_total_ars || 0,
+            label: data.label,
+          };
+          couponInputs.forEach((inp) => { inp.value = data.code; });
+          couponFeedback = { text: data.message || `Cupón ${data.code} aplicado.`, variant: "success" };
+          showToast(couponFeedback.text, "success");
+        }
+      }
+    } catch {
+      appliedCoupon = null;
+      couponFeedback = { text: "No pudimos validar el cupón. Probá de nuevo.", variant: "error" };
+    } finally {
+      couponApplyBtns.forEach((b) => {
+        b.disabled = false;
+        b.textContent = "Aplicar";
+      });
+      renderCombo();
+    }
+  }
+
+  function removeCoupon() {
+    appliedCoupon = null;
+    couponFeedback = { text: "", variant: "" };
+    couponInputs.forEach((inp) => { inp.value = ""; });
+    renderCombo();
+  }
+
+  window.VoltraCoupon = {
+    getApplied: () => (appliedCoupon ? { ...appliedCoupon } : null),
+    getDiscountArs: (subtotalArs) => computeCouponDiscountArs(subtotalArs),
+  };
+
   function getComboMessage() {
     const cleanItems = sanitizeCombo(state.combo);
     const wholesaleItems = getWholesaleItems();
@@ -628,8 +792,16 @@
       });
     }
 
+    const discountArs = computeCouponDiscountArs(totalArs);
+    const finalArs = Math.max(0, totalArs - discountArs);
     lines.push("");
-    lines.push(`*Total del carrito:* ${formatMoney(totalArs)}`);
+    if (discountArs > 0 && appliedCoupon) {
+      lines.push(`Subtotal: ${formatMoney(totalArs)}`);
+      lines.push(`Cupón *${appliedCoupon.code}* (${appliedCoupon.label}): −${formatMoney(discountArs)}`);
+      lines.push(`*Total con descuento:* ${formatMoney(finalArs)}`);
+    } else {
+      lines.push(`*Total del carrito:* ${formatMoney(totalArs)}`);
+    }
     if (wholesaleItems.length === 0) {
       lines.push(`Código de verificación: #${computeCartChecksum(cleanItems)}`);
     }
@@ -987,14 +1159,20 @@
       catTotals[s.category] = (catTotals[s.category] || 0) + subW;
     });
 
-    const formattedMonthly = formatMoney(totalBaseArs);
-    const formattedAnnual = formatMoney(totalBaseArs * 12);
+    const discountArs = computeCouponDiscountArs(totalBaseArs);
+    const finalBaseArs = Math.max(0, totalBaseArs - discountArs);
+    const formattedMonthly = formatMoney(finalBaseArs);
+    const formattedAnnual = formatMoney(finalBaseArs * 12);
+
+    renderCouponUI(totalBaseArs);
 
     summaryMonthly.textContent = formattedMonthly;
     summaryAnnual.textContent =
-      wholesaleItems.length > 0
-        ? "Incluye productos minoristas y lotes mayoristas"
-        : `Equivale a ${formattedAnnual} por año`;
+      discountArs > 0 && appliedCoupon
+        ? `Descuento ${appliedCoupon.code}: −${formatMoney(discountArs)}`
+        : wholesaleItems.length > 0
+          ? "Incluye productos minoristas y lotes mayoristas"
+          : `Equivale a ${formattedAnnual} por año`;
     drawerTotal.textContent = formattedMonthly;
 
     metricCount.textContent = String(totalCount);
@@ -1002,7 +1180,7 @@
     metricQuality.textContent = bestQualityLabel;
 
     // Budget Meter
-    const adjustedTotalArs = computePriceArs(totalBaseArs);
+    const adjustedTotalArs = computePriceArs(finalBaseArs);
     budgetSlider.value = String(state.budgetArs);
     budgetValue.textContent =
       state.currency === "USD"
@@ -1900,6 +2078,9 @@
     } else if (action === "remove-reseller") {
       if (window.VoltraReseller) window.VoltraReseller.remove(id);
       showToast("Quitaste el lote mayorista de Mi Combo.");
+    } else if (action === "remove-coupon") {
+      removeCoupon();
+      showToast("Quitaste el cupón de descuento.");
     } else if (action === "select-plan") {
       setPlan(id, Number(plan));
     }
@@ -1919,6 +2100,28 @@
 
   window.addEventListener("voltra:reseller-changed", () => {
     renderCombo();
+  });
+
+  couponInputs.forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const v = inp.value.toUpperCase();
+      couponInputs.forEach((other) => {
+        if (other !== inp && other.value !== v) other.value = v;
+      });
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyCouponCode(inp.value);
+      }
+    });
+  });
+
+  couponApplyBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      const val = couponInputs[idx] ? couponInputs[idx].value : "";
+      applyCouponCode(val);
+    });
   });
 
   /* Modal & Drawer Controls */
