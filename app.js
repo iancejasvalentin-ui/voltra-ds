@@ -255,6 +255,10 @@
   const modalClose = document.getElementById("modal-close");
 
   const openComboBtn = document.getElementById("open-combo-btn");
+  const comboSection = document.getElementById("combo");
+  const comboBackBtn = document.getElementById("combo-back-btn");
+  const comboHeaderLinks = document.querySelectorAll('a[href="#combo"]');
+  const retailOnlyNavLinks = document.querySelectorAll('a[href="#inicio"], a[href="#catalogo"], a[href="#como-funciona"], a[href="#comparativa"], a[href="#faq"]');
   const comboDrawer = document.getElementById("combo-drawer");
   const drawerClose = document.getElementById("drawer-close");
   const drawerItems = document.getElementById("drawer-items");
@@ -1512,14 +1516,54 @@
     showToast("Cerraste sesión. Tus pedidos quedaron protegidos en tu cuenta.");
   }
 
-  /* Drawer */
+  /* Dedicated Cart View (replaces cramped side drawer) */
+  function showCartView(scrollTop = true) {
+    // Exit Mayorista view if open
+    const resellerSec = document.getElementById("revendedores");
+    if (resellerSec) resellerSec.hidden = true;
+    document.body.classList.remove("wholesale-view");
+    document.querySelectorAll('a[href="#revendedores"]').forEach((a) => a.classList.remove("active"));
+
+    if (comboDrawer) comboDrawer.hidden = true;
+    if (comboSection) comboSection.hidden = false;
+    document.body.classList.add("cart-view");
+    document.body.style.overflow = "";
+    if (openComboBtn) openComboBtn.classList.add("active");
+    comboHeaderLinks.forEach((a) => a.classList.add("active"));
+    if (navLinks) navLinks.classList.remove("open");
+    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+
+    if (window.location.hash !== "#combo") {
+      window.history.pushState({ view: "cart" }, "", "#combo");
+    }
+    renderCombo();
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function exitCartView(targetHash = "") {
+    if (comboSection) comboSection.hidden = true;
+    document.body.classList.remove("cart-view");
+    if (openComboBtn) openComboBtn.classList.remove("active");
+    comboHeaderLinks.forEach((a) => a.classList.remove("active"));
+    if (targetHash && targetHash !== "#combo" && targetHash !== "#revendedores") {
+      window.history.replaceState({ view: "retail" }, "", targetHash);
+      const targetEl = document.querySelector(targetHash);
+      if (targetEl) {
+        setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth" }), 20);
+        return;
+      }
+    } else if (window.location.hash === "#combo") {
+      window.history.pushState({ view: "retail" }, "", window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function openDrawer() {
-    comboDrawer.hidden = false;
-    document.body.style.overflow = "hidden";
+    showCartView(true);
   }
 
   function closeDrawer() {
-    comboDrawer.hidden = true;
+    if (comboDrawer) comboDrawer.hidden = true;
     document.body.style.overflow = "";
   }
 
@@ -2150,12 +2194,45 @@
     if (e.target === modal) closeModal();
   });
 
-  openComboBtn.addEventListener("click", openDrawer);
-  drawerClose.addEventListener("click", closeDrawer);
-  drawerGotoCombo.addEventListener("click", closeDrawer);
-  comboDrawer.addEventListener("click", (e) => {
-    if (e.target === comboDrawer) closeDrawer();
+  openComboBtn.addEventListener("click", () => showCartView(true));
+  if (comboBackBtn) comboBackBtn.addEventListener("click", () => exitCartView("#catalogo"));
+  comboHeaderLinks.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (userDropdown) {
+        userDropdown.hidden = true;
+        userMenuBtn.setAttribute("aria-expanded", "false");
+      }
+      showCartView(true);
+    });
   });
+  retailOnlyNavLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      if (document.body.classList.contains("cart-view")) {
+        exitCartView(link.getAttribute("href") || "#inicio");
+      }
+    });
+  });
+  window.addEventListener("popstate", () => {
+    if (window.location.hash === "#combo") {
+      showCartView(false);
+    } else if (document.body.classList.contains("cart-view")) {
+      if (comboSection) comboSection.hidden = true;
+      document.body.classList.remove("cart-view");
+      if (openComboBtn) openComboBtn.classList.remove("active");
+      comboHeaderLinks.forEach((a) => a.classList.remove("active"));
+    }
+  });
+  if (drawerClose) drawerClose.addEventListener("click", closeDrawer);
+  if (drawerGotoCombo) drawerGotoCombo.addEventListener("click", (e) => {
+    e.preventDefault();
+    showCartView(true);
+  });
+  if (comboDrawer) {
+    comboDrawer.addEventListener("click", (e) => {
+      if (e.target === comboDrawer) closeDrawer();
+    });
+  }
 
   const promoBar = document.getElementById("promo-bar");
   const promoBarClose = document.getElementById("promo-bar-close");
@@ -2249,6 +2326,9 @@
   /* Boot */
   initControls();
   renderAll();
+  if (window.location.hash === "#combo") {
+    showCartView(false);
+  }
   openPromoModalIfNeeded();
 
   if (sb) {
