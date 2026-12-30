@@ -460,6 +460,19 @@
               <pre class="wa-preview-text" id="wa-message-preview"></pre>
             </div>
 
+            <div class="coupon-box" id="combo-coupon-box">
+              <label class="coupon-label" for="combo-coupon-input">¿Tenés un cupón de descuento?</label>
+              <div class="coupon-input-row">
+                <input type="text" id="combo-coupon-input" class="coupon-input" placeholder="Ingresá tu código" maxlength="32" autocomplete="off" spellcheck="false" />
+                <button type="button" class="btn btn-secondary btn-sm coupon-apply-btn" id="combo-coupon-apply">Aplicar</button>
+              </div>
+              <div class="coupon-applied-pill" id="combo-coupon-pill" hidden>
+                <span id="combo-coupon-pill-text"></span>
+                <button type="button" class="coupon-remove-btn" data-action="remove-coupon" aria-label="Quitar cupón">&times;</button>
+              </div>
+              <p class="coupon-feedback" id="combo-coupon-msg" role="status" hidden></p>
+            </div>
+
             <div class="summary-actions">
               <button type="button" class="btn btn-naranjax btn-full" data-open-payment="true">
                 Ir a pagar (0% recargo)
@@ -851,6 +864,19 @@
       </div>
       <div class="drawer-body" id="drawer-items"></div>
       <div class="drawer-footer">
+        <div class="coupon-box coupon-box-drawer" id="drawer-coupon-box">
+          <label class="coupon-label" for="drawer-coupon-input">¿Tenés un cupón de descuento?</label>
+          <div class="coupon-input-row">
+            <input type="text" id="drawer-coupon-input" class="coupon-input" placeholder="Ingresá tu código" maxlength="32" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn btn-secondary btn-sm coupon-apply-btn" id="drawer-coupon-apply">Aplicar</button>
+          </div>
+          <div class="coupon-applied-pill" id="drawer-coupon-pill" hidden>
+            <span id="drawer-coupon-pill-text"></span>
+            <button type="button" class="coupon-remove-btn" data-action="remove-coupon" aria-label="Quitar cupón">&times;</button>
+          </div>
+          <p class="coupon-feedback" id="drawer-coupon-msg" role="status" hidden></p>
+        </div>
+
         <div class="drawer-total-row">
           <span>Total mensual</span>
           <strong id="drawer-total">$0</strong>
