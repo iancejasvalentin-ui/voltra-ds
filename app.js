@@ -354,6 +354,8 @@
   const walletBackBtn = document.getElementById("wallet-back-btn");
   const walletModalBalance = document.getElementById("wallet-modal-balance");
   const walletAmountInput = document.getElementById("wallet-amount-input");
+  const walletTransferAmount = document.getElementById("wallet-transfer-amount");
+  const walletCopyAmount = document.getElementById("wallet-copy-amount");
   const walletTransferCard = document.getElementById("wallet-transfer-card");
   const walletRequestBtn = document.getElementById("wallet-request-btn");
   const walletError = document.getElementById("wallet-error");
@@ -589,10 +591,17 @@
     renderWalletTxList(accountWalletTxList, walletTxs);
   }
 
+  function syncWalletTransferAmount() {
+    if (!walletTransferAmount || !walletAmountInput) return;
+    const raw = Math.max(0, Math.floor(Number(walletAmountInput.value) || 0));
+    walletTransferAmount.textContent = fmtArs(raw);
+  }
+
   function renderWalletTransferCard() {
     if (!walletTransferCard) return;
     const cfg = typeof PAYMENT_CONFIG === "object" && PAYMENT_CONFIG ? PAYMENT_CONFIG : {};
     const parts = [];
+    parts.push(`<div class="nx-field"><div class="nx-field-info"><small>Entidad</small><strong>${escapeHtml(cfg.provider || "Cualquier banco o billetera (recibe Naranja X)")}</strong></div></div>`);
     if (cfg.holder) {
       parts.push(`<div class="nx-field"><div class="nx-field-info"><small>Titular</small><strong>${escapeHtml(cfg.holder)}</strong></div></div>`);
     }
@@ -603,6 +612,7 @@
       parts.push(`<div class="nx-field"><div class="nx-field-info"><small>CBU / CVU</small><strong>${escapeHtml(cfg.cvu)}</strong></div><button type="button" class="copy-mini-btn" data-copy-val="${escapeHtml(cfg.cvu)}" data-copy-label="CBU / CVU">Copiar</button></div>`);
     }
     walletTransferCard.innerHTML = parts.join("");
+    syncWalletTransferAmount();
   }
 
   async function openWalletModal() {
@@ -2199,8 +2209,33 @@
       document.querySelectorAll("[data-wallet-amount]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       if (walletAmountInput) walletAmountInput.value = btn.dataset.walletAmount;
+      syncWalletTransferAmount();
     });
   });
+  if (walletAmountInput) {
+    walletAmountInput.addEventListener("input", () => {
+      syncWalletTransferAmount();
+      document.querySelectorAll("[data-wallet-amount]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.walletAmount === String(walletAmountInput.value));
+      });
+    });
+  }
+  if (walletCopyAmount) {
+    walletCopyAmount.addEventListener("click", async () => {
+      const val = String(Math.max(0, Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0) || 0)));
+      try {
+        await navigator.clipboard.writeText(val);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast("Monto copiado.", "success");
+    });
+  }
   if (walletRequestBtn) {
     walletRequestBtn.addEventListener("click", async () => {
       if (walletError) walletError.hidden = true;
