@@ -479,9 +479,12 @@
       </div>
     </section>
 
-    <!-- Resellers / Wholesale Section -->
-    <section class="section reseller-section" id="revendedores">
+    <!-- Resellers / Wholesale Section (dedicated view, only shown when clicking Mayorista) -->
+    <section class="section reseller-section" id="revendedores" hidden>
       <div class="container">
+        <button type="button" class="btn btn-secondary btn-sm reseller-back-btn" id="reseller-back-btn">
+          ← Volver a la tienda
+        </button>
         <div class="section-header">
           <div>
             <span class="reseller-badge">💼 Programa Mayorista · Mín. 5 cuentas por plataforma</span>
@@ -500,8 +503,8 @@
 
         <div class="reseller-footer-bar">
           <div>
-            <strong>Todo se suma a tu mismo carrito <span class="spotlight-accent">Mi Combo</span> ↑</strong>
-            <span>Los lotes mayoristas aparecen junto con tus demás productos y se envían juntos por WhatsApp.</span>
+            <strong>Todo se suma a tu carrito <span class="spotlight-accent">Mi Combo</span> ↑</strong>
+            <span>Los lotes mayoristas se envían juntos desde Mi Combo por WhatsApp.</span>
           </div>
           <button type="button" class="btn btn-primary" id="reseller-open-combo-btn">
             Ver Mi Combo
