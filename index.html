@@ -54,6 +54,15 @@
           <span class="combo-badge" id="header-combo-count">0</span>
         </button>
 
+        <button type="button" class="reseller-fab-btn" id="open-reseller-btn" aria-label="Abrir pedido mayorista">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <span class="reseller-btn-label">Mayorista</span>
+          <span class="combo-badge reseller-badge-count" id="header-reseller-count">0</span>
+        </button>
+
         <!-- Auth Button (logged out) -->
         <button type="button" class="auth-btn" id="open-auth-btn" aria-label="Iniciar sesión">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -882,6 +891,35 @@
           <button type="button" class="btn btn-whatsapp btn-full" id="drawer-wa-btn">Enviar por WhatsApp</button>
           <button type="button" class="btn btn-primary btn-full" id="drawer-copy-btn">Copiar resumen</button>
           <a href="#combo" class="btn btn-secondary btn-full" id="drawer-goto-combo">Ir a la calculadora</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Reseller / Wholesale Drawer -->
+  <div class="drawer-backdrop" id="reseller-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Resumen rápido de pedido mayorista">
+      <div class="drawer-header">
+        <div>
+          <h3>Pedido Mayorista</h3>
+          <small id="reseller-drawer-subtitle">0 plataformas · mín. 5 cuentas c/u</small>
+        </div>
+        <button type="button" class="modal-close" id="reseller-drawer-close" aria-label="Cerrar panel mayorista">&times;</button>
+      </div>
+      <div class="drawer-body" id="reseller-drawer-items"></div>
+      <div class="drawer-footer">
+        <div class="drawer-total-row">
+          <span>Total mayorista</span>
+          <strong id="reseller-drawer-total">$0</strong>
+        </div>
+        <div class="drawer-total-row drawer-savings-row">
+          <span>Ahorro vs minorista</span>
+          <strong id="reseller-drawer-savings">$0</strong>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-whatsapp btn-full" id="reseller-drawer-wa-btn">Pedir mayorista por WhatsApp</button>
+          <button type="button" class="btn btn-secondary btn-full" id="reseller-drawer-clear-btn">Vaciar pedido mayorista</button>
+          <a href="#revendedores" class="link-btn" id="reseller-drawer-goto" style="text-align:center;">Ver catálogo mayorista</a>
         </div>
       </div>
     </aside>
