@@ -12,6 +12,15 @@ const SUPABASE_URL = "https://ckdaskoguhgoflnrsvlc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CIZ01zfC_pAEOgd8EVwF1g_3Dn7CRgI";
 const RESELLER_MIN_QTY = 5; // Compra mínima mayorista por plataforma
 
+/* Datos de cobro Naranja X (reemplazá por tu Alias / CVU / Titular real) */
+const PAYMENT_CONFIG = Object.freeze({
+  provider: "Naranja X",
+  alias: "", // Ej: "voltrads.nx"
+  cvu: "",   // Ej: "4530000800012345678901" (opcional)
+  holder: "", // Ej: "Valentin ..."
+  cardNote: "¿Preferís pagar con tarjeta? Pedinos un link de pago de Naranja X por WhatsApp.",
+});
+
 const EXCHANGE_RATE_ARS_PER_USD = 1200; // Tipo de cambio de referencia solo para conversión visual
 
 const SERVICE_LOGOS = {
