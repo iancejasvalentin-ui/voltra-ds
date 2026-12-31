@@ -130,6 +130,9 @@
   }
 
   function fmtMoney(ars) {
+    if (currentCurrency() === "VM") {
+      return typeof formatVm === "function" ? formatVm(ars) : `${Math.round(ars / 500) / 2} VM`;
+    }
     if (currentCurrency() === "USD") {
       const usd = ars / EXCHANGE_RATE_ARS_PER_USD;
       return `US$ ${usd.toLocaleString("es-AR", {
@@ -191,6 +194,7 @@
               <div>
                 <span class="retail-strike">Minorista: ${fmtMoney(plan.priceArs)}</span>
                 <div class="wholesale-price">${fmtMoney(unitW)} <small>c/u ${period}</small></div>
+                ${currentCurrency() !== "VM" && typeof formatVm === "function" ? `<span class="vm-price-pill">🪙 ${formatVm(unitW)} c/u</span>` : ""}
               </div>
               <div class="lot-subtotal">
                 <small>Lote (${activeQty} u.)</small>
