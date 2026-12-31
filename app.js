@@ -2440,8 +2440,8 @@
       }
       const vmCount = Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0));
       const amount = vmCount * VOLTRA_COIN_ARS;
-      if (!Number.isFinite(vmCount) || vmCount < 1 || vmCount > 1000) {
-        showFormError(walletError, "Elegí entre 1 VM ($1.000) y 1.000 VM ($1.000.000).");
+      if (!Number.isFinite(vmCount) || vmCount < 5 || vmCount > 1000) {
+        showFormError(walletError, "El mínimo de recarga es 5 VM ($5.000) y el máximo 1.000 VM ($1.000.000).");
         return;
       }
       walletRequestBtn.disabled = true;
