@@ -5076,143 +5076,281 @@ body.admin-view #admin {
 }
 
 .modal-receipt {
-  max-width: 460px;
-  padding: 1.5rem 1.35rem;
+  max-width: 440px;
+  padding: 1.25rem 1.1rem 1.3rem;
 }
 
-.receipt-card {
-  border-radius: 16px;
-  border: 1px solid rgba(52, 211, 153, 0.42);
-  background:
-    radial-gradient(circle at top center, rgba(16, 185, 129, 0.16), transparent 55%),
-    rgba(8, 12, 22, 0.96);
-  padding: 1.25rem 1.1rem;
-  margin-bottom: 1rem;
+/* Mercado Pago / fintech-style receipt ticket */
+.mp-ticket {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f8fafc;
+  color: #0f172a;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+  margin-bottom: 0.95rem;
 }
 
-.receipt-head {
+.mp-ticket-top {
+  padding: 1.15rem 1.25rem 1.25rem;
   text-align: center;
-  margin-bottom: 1rem;
+  background: linear-gradient(160deg, #00b884 0%, #00996e 55%, #065f46 100%);
+  color: #fff;
 }
 
-.receipt-check {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 0.6rem;
+.mp-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+
+.mp-brand-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.mp-status-pill {
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mp-check-circle {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 0.55rem;
   border-radius: 50%;
-  background: linear-gradient(135deg, #10b981, #06b6d4);
-  color: #032018;
-  font-size: 1.65rem;
+  background: #fff;
+  color: #00996e;
+  font-size: 1.9rem;
   font-weight: 900;
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
 }
 
-.receipt-head h2 {
-  margin: 0.35rem 0 0.15rem;
+.mp-ticket-top h2 {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #fff;
 }
 
-.receipt-head small {
-  color: var(--text-muted);
+.mp-date-line {
+  margin: 0.22rem 0 0.65rem;
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mp-hero-amount {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #fff;
+}
+
+.mp-hero-sub {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.receipt-meta-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 0.48rem;
-  padding: 0.82rem 0.9rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border);
+.mp-disc-chip {
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: #fde047;
+  color: #1e293b;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.mp-ticket-seam {
+  position: relative;
+  height: 18px;
+  background: #f8fafc;
+}
+
+.mp-ticket-seam::before,
+.mp-ticket-seam::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0e1422;
+}
+
+.mp-ticket-seam::before {
+  left: -9px;
+}
+
+.mp-ticket-seam::after {
+  right: -9px;
+}
+
+.mp-ticket-body {
+  padding: 0.35rem 1.2rem 1.05rem;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.mp-party-block {
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
   margin-bottom: 0.85rem;
 }
 
-.receipt-meta-row {
+.mp-party-row {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.65rem;
-  font-size: 0.8rem;
+  align-items: center;
+  gap: 0.7rem;
 }
 
-.receipt-meta-row span {
-  color: var(--text-muted);
-  flex-shrink: 0;
+.mp-party-row small {
+  display: block;
+  font-size: 0.68rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.receipt-meta-row strong {
-  color: #fff;
-  text-align: right;
+.mp-party-row strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #0f172a;
+}
+
+.mp-party-row span {
+  display: block;
+  font-size: 0.76rem;
+  color: #475569;
   word-break: break-all;
 }
 
-.receipt-items {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px dashed var(--border-strong);
-  margin-bottom: 0.85rem;
+.mp-party-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  overflow: hidden;
+}
+
+.mp-icon-from {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.mp-icon-to img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mp-party-line {
+  width: 2px;
+  height: 14px;
+  background: #cbd5e1;
+  margin: 0.25rem 0 0.25rem 16px;
+}
+
+.mp-section {
+  margin-bottom: 0.8rem;
+}
+
+.mp-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  margin-bottom: 0.38rem;
+}
+
+.mp-ticket .receipt-items {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 0;
+  padding: 0.62rem 0.78rem;
+}
+
+.mp-ticket .receipt-item-row {
+  color: #334155;
   font-size: 0.8rem;
 }
 
-.receipt-item-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  color: var(--text-secondary);
+.mp-ticket .receipt-item-row strong {
+  color: #0f172a;
 }
 
-.receipt-item-row strong {
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.receipt-totals {
+.mp-meta-list {
   display: flex;
   flex-direction: column;
-  gap: 0.38rem;
+  gap: 0.4rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
 }
 
-.receipt-total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.84rem;
-  color: var(--text-secondary);
+.mp-ticket .receipt-meta-row span {
+  color: #64748b;
 }
 
-.receipt-disc-row {
-  color: #6ee7b7;
+.mp-ticket .receipt-meta-row strong {
+  color: #0f172a;
 }
 
-.receipt-spent-row {
-  margin-top: 0.25rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border-strong);
-  font-size: 1rem;
-  color: #fff;
+.mp-ticket .receipt-disc-row,
+.mp-ticket .receipt-disc-row strong {
+  color: #047857;
 }
 
-.receipt-spent-row strong {
+.mp-spent-line {
+  margin-top: 0.2rem;
+  padding-top: 0.48rem;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.mp-spent-line strong {
   font-family: var(--font-display);
-  font-size: 1.28rem;
-  color: #fca5a5;
+  font-size: 1.05rem;
+  color: #b91c1c;
 }
 
-.receipt-remain-row {
-  font-size: 0.82rem;
-  color: #a7f3d0;
+.mp-remain-line strong {
+  color: #047857;
 }
 
-.receipt-remain-row strong {
-  color: #6ee7b7;
+.mp-ticket-foot {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #64748b;
+  padding-top: 0.15rem;
 }
 
 /* Voltra Monedas (VM) price pills & wallet preset details */
