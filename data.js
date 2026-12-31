@@ -22,6 +22,21 @@ const PAYMENT_CONFIG = Object.freeze({
 });
 
 const EXCHANGE_RATE_ARS_PER_USD = 1200; // Tipo de cambio de referencia solo para conversión visual
+const VOLTRA_COIN_ARS = 1000; // 1 Voltra Moneda (VM) = $1.000 ARS
+
+function arsToVm(ars) {
+  return Math.round((Number(ars) || 0) / 500) / 2;
+}
+
+function formatVm(ars) {
+  const vm = arsToVm(ars);
+  return `${vm.toLocaleString("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: 1 })} VM`;
+}
+
+function formatVmExact(ars) {
+  const vm = Math.round((Number(ars) || 0) / 10) / 100;
+  return `${vm.toLocaleString("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} VM`;
+}
 
 const SERVICE_LOGOS = {
   flow: "logos/flow.svg",
