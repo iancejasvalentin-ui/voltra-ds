@@ -445,7 +445,7 @@
         filter: ["all", "video", "live", "music", "4k"].includes(parsed.filter) ? parsed.filter : "all",
         search: typeof parsed.search === "string" ? parsed.search.slice(0, 80) : "",
         sort: validSort.includes(parsed.sort) ? parsed.sort : "featured",
-        currency: ["USD", "VM"].includes(parsed.currency) ? parsed.currency : "ARS",
+        currency: parsed.currency === "VM" ? "VM" : "ARS",
         compareOnlyCombo: Boolean(parsed.compareOnlyCombo),
         budgetArs: Number.isFinite(parsed.budgetArs) ? Math.min(Math.max(parsed.budgetArs, 5000), 100000) : 25000,
         orderCode: /^VDS-[A-Z0-9]{6}$/.test(parsed.orderCode) ? parsed.orderCode : generateOrderCode(),
@@ -1310,13 +1310,6 @@
     if (state.currency === "VM") {
       return formatVm(adjustedArs);
     }
-    if (state.currency === "USD") {
-      const usd = adjustedArs / EXCHANGE_RATE_ARS_PER_USD;
-      return `US$ ${usd.toLocaleString("es-AR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })}`;
-    }
     return `$${adjustedArs.toLocaleString("es-AR")}`;
   }
 
@@ -1642,8 +1635,8 @@
     const adjustedTotalArs = computePriceArs(finalBaseArs);
     budgetSlider.value = String(state.budgetArs);
     budgetValue.textContent =
-      state.currency === "USD"
-        ? `US$ ${(state.budgetArs / EXCHANGE_RATE_ARS_PER_USD).toFixed(0)}`
+      state.currency === "VM"
+        ? formatVm(state.budgetArs)
         : `$${state.budgetArs.toLocaleString("es-AR")}`;
 
     const pct = state.budgetArs > 0 ? Math.min((adjustedTotalArs / state.budgetArs) * 100, 100) : 0;
@@ -1656,16 +1649,16 @@
       budgetFill.classList.add("over");
       const diffArs = adjustedTotalArs - state.budgetArs;
       const diffFormatted =
-        state.currency === "USD"
-          ? `US$ ${(diffArs / EXCHANGE_RATE_ARS_PER_USD).toFixed(2)}`
+        state.currency === "VM"
+          ? formatVmExact(diffArs)
           : `$${diffArs.toLocaleString("es-AR")}`;
       budgetStatus.textContent = `Te pasás por ${diffFormatted} de tu presupuesto mensual.`;
     } else {
       if (pct >= 85) budgetFill.classList.add("warn");
       const leftArs = state.budgetArs - adjustedTotalArs;
       const leftFormatted =
-        state.currency === "USD"
-          ? `US$ ${(leftArs / EXCHANGE_RATE_ARS_PER_USD).toFixed(2)}`
+        state.currency === "VM"
+          ? formatVmExact(leftArs)
           : `$${leftArs.toLocaleString("es-AR")}`;
       budgetStatus.textContent = `Dentro del presupuesto: te quedan ${leftFormatted} disponibles.`;
     }
