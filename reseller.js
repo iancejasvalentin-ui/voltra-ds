@@ -133,13 +133,6 @@
     if (currentCurrency() === "VM") {
       return typeof formatVm === "function" ? formatVm(ars) : `${Math.round(ars / 500) / 2} VM`;
     }
-    if (currentCurrency() === "USD") {
-      const usd = ars / EXCHANGE_RATE_ARS_PER_USD;
-      return `US$ ${usd.toLocaleString("es-AR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })}`;
-    }
     return `$${Math.round(ars).toLocaleString("es-AR")}`;
   }
 
