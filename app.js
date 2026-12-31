@@ -354,6 +354,7 @@
   const walletClose = document.getElementById("wallet-close");
   const walletBackBtn = document.getElementById("wallet-back-btn");
   const walletModalBalance = document.getElementById("wallet-modal-balance");
+  const walletModalArsEquiv = document.getElementById("wallet-modal-ars-equiv");
   const walletAmountInput = document.getElementById("wallet-amount-input");
   const walletTransferAmount = document.getElementById("wallet-transfer-amount");
   const walletCopyAmount = document.getElementById("wallet-copy-amount");
@@ -444,7 +445,7 @@
         filter: ["all", "video", "live", "music", "4k"].includes(parsed.filter) ? parsed.filter : "all",
         search: typeof parsed.search === "string" ? parsed.search.slice(0, 80) : "",
         sort: validSort.includes(parsed.sort) ? parsed.sort : "featured",
-        currency: parsed.currency === "USD" ? "USD" : "ARS",
+        currency: ["USD", "VM"].includes(parsed.currency) ? parsed.currency : "ARS",
         compareOnlyCombo: Boolean(parsed.compareOnlyCombo),
         budgetArs: Number.isFinite(parsed.budgetArs) ? Math.min(Math.max(parsed.budgetArs, 5000), 100000) : 25000,
         orderCode: /^VDS-[A-Z0-9]{6}$/.test(parsed.orderCode) ? parsed.orderCode : generateOrderCode(),
@@ -560,12 +561,14 @@
   }
 
   function updateWalletDisplays() {
-    const label = fmtArs(walletBalanceArs);
-    if (headerWalletBalance) headerWalletBalance.textContent = label;
-    if (menuWalletBalance) menuWalletBalance.textContent = label;
-    if (dropdownWalletBalance) dropdownWalletBalance.textContent = label;
-    if (accountWalletBalance) accountWalletBalance.textContent = label;
-    if (walletModalBalance) walletModalBalance.textContent = label;
+    const vmLabel = formatVmExact(walletBalanceArs);
+    const arsLabel = fmtArs(walletBalanceArs);
+    if (headerWalletBalance) headerWalletBalance.textContent = vmLabel;
+    if (menuWalletBalance) menuWalletBalance.textContent = vmLabel;
+    if (dropdownWalletBalance) dropdownWalletBalance.textContent = vmLabel;
+    if (accountWalletBalance) accountWalletBalance.textContent = vmLabel;
+    if (walletModalBalance) walletModalBalance.textContent = vmLabel;
+    if (walletModalArsEquiv) walletModalArsEquiv.textContent = `Equivale a ${arsLabel} ARS`;
     renderPaymentWalletBox();
   }
 
@@ -591,7 +594,7 @@
       .map((tx) => {
         const amt = Number(tx.amount_ars) || 0;
         const pos = amt > 0;
-        const amtText = `${pos ? "+" : "−"}${fmtArs(Math.abs(amt))}`;
+        const amtText = `${pos ? "+" : "−"}${formatVmExact(Math.abs(amt))}`;
         const dateStr = tx.created_at
           ? new Date(tx.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })
           : "";
@@ -642,10 +645,14 @@
     renderWalletTxList(accountWalletTxList, walletTxs);
   }
 
+  function getWalletInputArs() {
+    const vm = Math.max(0, Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0) || 0));
+    return vm * VOLTRA_COIN_ARS;
+  }
+
   function syncWalletTransferAmount() {
     if (!walletTransferAmount || !walletAmountInput) return;
-    const raw = Math.max(0, Math.floor(Number(walletAmountInput.value) || 0));
-    walletTransferAmount.textContent = fmtArs(raw);
+    walletTransferAmount.textContent = fmtArs(getWalletInputArs());
   }
 
   function renderWalletTransferCard() {
@@ -709,10 +716,10 @@
       payWalletBox.hidden = false;
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Pagá con <strong>Saldo Voltra DS</strong> y tené <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
+          <span>Pagá con <strong>Voltra Monedas</strong> y tené <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
           <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-login-btn">Ingresar</button>
         </div>
-        ${subtotal > 0 ? `<small style="color:#6ee7b7;font-size:0.74rem;">Con saldo te queda en <strong>${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}). ${escapeHtml(nonStackNote)}</small>` : ""}
+        ${subtotal > 0 ? `<small style="color:#6ee7b7;font-size:0.74rem;">Con monedas te queda en <strong>${escapeHtml(formatVmExact(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(formatVmExact(walletDiscount))}). ${escapeHtml(nonStackNote)}</small>` : ""}
       `;
       const loginBtn = document.getElementById("pay-wallet-login-btn");
       if (loginBtn) {
@@ -731,11 +738,11 @@
     if (canPayWithWallet) {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
-          <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong>
+          <span>Tus monedas · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
+          <strong>🪙 ${escapeHtml(formatVmExact(walletBalanceArs))}</strong>
         </div>
         <button type="button" class="btn btn-primary btn-full" id="pay-with-wallet-btn">
-          Pagar ${escapeHtml(fmtArs(walletFinalTotal))} con Saldo (ahorrás ${escapeHtml(fmtArs(walletDiscount))})
+          Pagar ${escapeHtml(formatVmExact(walletFinalTotal))} (ahorrás ${escapeHtml(formatVmExact(walletDiscount))})
         </button>
         <small style="color:var(--text-muted);font-size:0.72rem;">${escapeHtml(nonStackNote)}</small>
       `;
@@ -744,18 +751,18 @@
     } else if (!hasAnyItems) {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo disponible</span>
-          <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong>
+          <span>Tus Voltra Monedas</span>
+          <strong>🪙 ${escapeHtml(formatVmExact(walletBalanceArs))}</strong>
         </div>
-        <small style="color:var(--text-muted);font-size:0.74rem;">Sumá servicios a tu carrito para pagar con tu saldo y obtener ${WALLET_DISCOUNT_PCT}% OFF.</small>
+        <small style="color:var(--text-muted);font-size:0.74rem;">Sumá servicios a tu carrito para pagar con tus monedas y obtener ${WALLET_DISCOUNT_PCT}% OFF.</small>
       `;
     } else {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong> · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
-          <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-topup-btn">+ Cargar saldo</button>
+          <span>Tenés: <strong>🪙 ${escapeHtml(formatVmExact(walletBalanceArs))}</strong> · <strong>${WALLET_DISCOUNT_PCT}% OFF</strong></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pay-wallet-topup-btn">+ Cargar VM</button>
         </div>
-        ${subtotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Con saldo te queda en <strong style="color:#6ee7b7;">${escapeHtml(fmtArs(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(fmtArs(walletDiscount))}). Te faltan ${escapeHtml(fmtArs(Math.max(0, walletFinalTotal - walletBalanceArs)))}. ${escapeHtml(nonStackNote)}</small>` : ""}
+        ${subtotal > 0 ? `<small style="color:var(--text-muted);font-size:0.74rem;">Con monedas te queda en <strong style="color:#6ee7b7;">${escapeHtml(formatVmExact(walletFinalTotal))}</strong> (ahorrás ${escapeHtml(formatVmExact(walletDiscount))}). Te faltan ${escapeHtml(formatVmExact(Math.max(0, walletFinalTotal - walletBalanceArs)))}. ${escapeHtml(nonStackNote)}</small>` : ""}
       `;
       const tb = document.getElementById("pay-wallet-topup-btn");
       if (tb) {
@@ -782,11 +789,11 @@
     if (rcptChecksum) rcptChecksum.textContent = `#${receipt.checksum}`;
     if (rcptEmail) rcptEmail.textContent = receipt.email;
     if (rcptDate) rcptDate.textContent = dateStr;
-    if (rcptSubtotal) rcptSubtotal.textContent = fmtArs(receipt.subtotalArs);
-    if (rcptDiscLabel) rcptDiscLabel.textContent = `Descuento por saldo (${receipt.discountPct}% OFF)`;
-    if (rcptDiscount) rcptDiscount.textContent = `−${fmtArs(receipt.discountArs)}`;
-    if (rcptSpent) rcptSpent.textContent = `−${fmtArs(receipt.spentArs)}`;
-    if (rcptRemaining) rcptRemaining.textContent = fmtArs(receipt.remainingArs);
+    if (rcptSubtotal) rcptSubtotal.textContent = formatVmExact(receipt.subtotalArs);
+    if (rcptDiscLabel) rcptDiscLabel.textContent = `Descuento por monedas (${receipt.discountPct}% OFF)`;
+    if (rcptDiscount) rcptDiscount.textContent = `−${formatVmExact(receipt.discountArs)}`;
+    if (rcptSpent) rcptSpent.textContent = `−${formatVmExact(receipt.spentArs)}`;
+    if (rcptRemaining) rcptRemaining.textContent = formatVmExact(receipt.remainingArs);
 
     if (rcptItems) {
       rcptItems.innerHTML = receipt.items
@@ -794,7 +801,7 @@
           (it) => `
             <div class="receipt-item-row">
               <span>${escapeHtml(it.name)} (${escapeHtml(it.plan)})</span>
-              <strong>${escapeHtml(fmtArs(it.priceArs))}</strong>
+              <strong>${escapeHtml(formatVm(it.priceArs))}</strong>
             </div>
           `
         )
@@ -806,15 +813,15 @@
       `Pedido: *${receipt.orderCode}* (#${receipt.checksum})`,
       `Correo: ${receipt.email}`,
       `Fecha: ${dateStr}`,
-      `Medio de pago: Saldo ${BRAND_NAME} (${receipt.discountPct}% OFF)`,
+      `Medio de pago: Voltra Monedas (${receipt.discountPct}% OFF)`,
       "",
       "Detalle:",
-      ...receipt.items.map((it, i) => `${i + 1}. ${it.name} (${it.plan}) — ${fmtArs(it.priceArs)}`),
+      ...receipt.items.map((it, i) => `${i + 1}. ${it.name} (${it.plan}) — ${formatVm(it.priceArs)}`),
       "",
-      `Subtotal: ${fmtArs(receipt.subtotalArs)}`,
-      `Descuento por saldo: −${fmtArs(receipt.discountArs)}`,
-      `*Saldo gastado:* −${fmtArs(receipt.spentArs)}`,
-      `Saldo restante: ${fmtArs(receipt.remainingArs)}`,
+      `Subtotal: ${formatVmExact(receipt.subtotalArs)}`,
+      `Descuento por monedas: −${formatVmExact(receipt.discountArs)}`,
+      `*Monedas gastadas:* −${formatVmExact(receipt.spentArs)} (${fmtArs(receipt.spentArs)})`,
+      `Monedas restantes: ${formatVmExact(receipt.remainingArs)}`,
       "",
       "¿Me activás los servicios?",
     ];
@@ -1300,6 +1307,9 @@
 
   function formatMoney(baseArs) {
     const adjustedArs = computePriceArs(baseArs);
+    if (state.currency === "VM") {
+      return formatVm(adjustedArs);
+    }
     if (state.currency === "USD") {
       const usd = adjustedArs / EXCHANGE_RATE_ARS_PER_USD;
       return `US$ ${usd.toLocaleString("es-AR", {
@@ -1467,6 +1477,7 @@
                 <small>Desde</small>
                 <span class="price-value">${formatMoney(basePrice)}</span>
                 <span class="price-period">${basePeriod}</span>
+                ${state.currency !== "VM" ? `<span class="vm-price-pill">🪙 ${formatVm(basePrice)}</span>` : ""}
               </div>
               <span class="plans-hint">${planText}</span>
             </div>
@@ -1704,6 +1715,7 @@
             <div class="sp-price">
               ${formatMoney(p.priceArs)}
               <span>${p.period || "/mes"}</span>
+              ${state.currency !== "VM" ? `<div class="vm-price-pill sp-vm-line">🪙 ${formatVm(p.priceArs)}</div>` : ""}
             </div>
             <small>${p.screens === 1 ? "1 pantalla" : `Hasta ${p.screens} dispositivos`} · Incluye prueba · Pack Fútbol</small>
             <span class="sp-cta">${isSelected ? "✓ En tu combo" : "+ Elegir plan"}</span>
@@ -1751,7 +1763,7 @@
                 ${s.isMainService ? `<span class="pill-mini pill-principal">★ Principal</span>` : ""}
               </div>
             </td>
-            <td><strong>${formatMoney(basePlan.priceArs)}</strong>${basePlan.period && basePlan.period !== "/mes" ? ` <small style="color:var(--text-muted)">${basePlan.period}</small>` : ""}</td>
+            <td><strong>${formatMoney(basePlan.priceArs)}</strong>${basePlan.period && basePlan.period !== "/mes" ? ` <small style="color:var(--text-muted)">${basePlan.period}</small>` : ""}${state.currency !== "VM" ? `<div class="vm-price-pill">🪙 ${formatVm(basePlan.priceArs)}</div>` : ""}</td>
             <td>${topCell}</td>
             <td>${s.maxQuality}</td>
             <td>Hasta ${s.maxScreens}</td>
@@ -1787,7 +1799,7 @@
         return `
           <div class="plan-card ${isCurrentPlan ? "active-plan" : ""}">
             <h4>${p.name}</h4>
-            <div class="plan-price">${formatMoney(p.priceArs)}<small style="font-size:0.75rem;color:var(--text-muted);font-weight:500;"> ${p.period || "/mes"}</small></div>
+            <div class="plan-price">${formatMoney(p.priceArs)}<small style="font-size:0.75rem;color:var(--text-muted);font-weight:500;"> ${p.period || "/mes"}</small>${state.currency !== "VM" ? `<div class="vm-price-pill">🪙 ${formatVm(p.priceArs)}</div>` : ""}</div>
             <ul class="plan-specs">
               <li>Calidad: ${p.quality}</li>
               <li>Simultáneas: ${p.screens} ${p.screens === 1 ? "pantalla" : "pantallas"}</li>
@@ -2395,21 +2407,23 @@
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-wallet-amount]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      if (walletAmountInput) walletAmountInput.value = btn.dataset.walletAmount;
+      const vmVal = Math.max(1, Math.round(Number(btn.dataset.walletAmount) / VOLTRA_COIN_ARS));
+      if (walletAmountInput) walletAmountInput.value = String(vmVal);
       syncWalletTransferAmount();
     });
   });
   if (walletAmountInput) {
     walletAmountInput.addEventListener("input", () => {
       syncWalletTransferAmount();
+      const arsVal = String(getWalletInputArs());
       document.querySelectorAll("[data-wallet-amount]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.walletAmount === String(walletAmountInput.value));
+        b.classList.toggle("active", b.dataset.walletAmount === arsVal);
       });
     });
   }
   if (walletCopyAmount) {
     walletCopyAmount.addEventListener("click", async () => {
-      const val = String(Math.max(0, Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0) || 0)));
+      const val = String(getWalletInputArs());
       try {
         await navigator.clipboard.writeText(val);
       } catch {
@@ -2428,12 +2442,13 @@
       if (walletError) walletError.hidden = true;
       if (walletSuccess) walletSuccess.hidden = true;
       if (!sb || !currentUser) {
-        showFormError(walletError, "Iniciá sesión para solicitar una recarga.");
+        showFormError(walletError, "Iniciá sesión para comprar Voltra Monedas.");
         return;
       }
-      const amount = Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0));
-      if (!Number.isFinite(amount) || amount < 1000 || amount > 1000000) {
-        showFormError(walletError, "Ingresá un monto entre $1.000 y $1.000.000.");
+      const vmCount = Math.floor(Number(walletAmountInput ? walletAmountInput.value : 0));
+      const amount = vmCount * VOLTRA_COIN_ARS;
+      if (!Number.isFinite(vmCount) || vmCount < 1 || vmCount > 1000) {
+        showFormError(walletError, "Elegí entre 1 VM ($1.000) y 1.000 VM ($1.000.000).");
         return;
       }
       walletRequestBtn.disabled = true;
@@ -2447,9 +2462,9 @@
         await loadWalletData();
         showFormSuccess(
           walletSuccess,
-          `Solicitud ${data.reference_code} por ${fmtArs(data.amount_ars)} creada. Mandá el comprobante por WhatsApp para que te lo acreditemos.`
+          `Solicitud ${data.reference_code} por ${formatVmExact(data.amount_ars)} (${fmtArs(data.amount_ars)}) creada. Mandá el comprobante por WhatsApp para acreditarte las monedas.`
         );
-        const msg = `${getGreetingPrefix()}Quiero cargar *${fmtArs(data.amount_ars)}* de saldo en Voltra DS.\nSolicitud: *${data.reference_code}*\nCuenta: ${currentUser.email}\nYa realicé la transferencia, te paso el comprobante:`;
+        const msg = `${getGreetingPrefix()}Quiero cargar *${formatVmExact(data.amount_ars)}* (${fmtArs(data.amount_ars)}) en Voltra DS.\nSolicitud: *${data.reference_code}*\nCuenta: ${currentUser.email}\nYa realicé la transferencia, te paso el comprobante:`;
         window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
       } finally {
         walletRequestBtn.disabled = false;
@@ -2973,7 +2988,7 @@
     if (admStatUsers) admStatUsers.textContent = String(stats.total_users || 0);
     if (admStatTopups) admStatTopups.textContent = String(stats.pending_topups || 0);
     if (admStatOrders) admStatOrders.textContent = String(stats.pending_orders || 0);
-    if (admStatWallet) admStatWallet.textContent = fmtArs(stats.total_wallet_ars || 0);
+    if (admStatWallet) admStatWallet.textContent = formatVmExact(stats.total_wallet_ars || 0);
 
     const topups = Array.isArray(data.pending_topups) ? data.pending_topups : [];
     if (admPendingTopupsList) {
@@ -2984,7 +2999,7 @@
             return `
               <div class="admin-row">
                 <div class="admin-row-main">
-                  <strong>${escapeHtml(t.reference_code)} · ${escapeHtml(fmtArs(t.amount_ars))}</strong>
+                  <strong>${escapeHtml(t.reference_code)} · 🪙 ${escapeHtml(formatVmExact(t.amount_ars))} (${escapeHtml(fmtArs(t.amount_ars))})</strong>
                   <small>${escapeHtml(t.email)}${t.full_name ? ` (${escapeHtml(t.full_name)})` : ""} · ${escapeHtml(d)}</small>
                 </div>
                 <div class="admin-row-actions">
@@ -3037,7 +3052,7 @@
             <div class="admin-row">
               <div class="admin-row-main">
                 <strong>${escapeHtml(u.email)}</strong>
-                <small>${escapeHtml(u.full_name || "Sin nombre")} · Saldo: <span style="color:#6ee7b7;font-weight:700;">${escapeHtml(fmtArs(u.balance_ars || 0))}</span></small>
+                <small>${escapeHtml(u.full_name || "Sin nombre")} · <span style="color:#fde68a;font-weight:700;">🪙 ${escapeHtml(formatVmExact(u.balance_ars || 0))}</span> (${escapeHtml(fmtArs(u.balance_ars || 0))})</small>
               </div>
               <div class="admin-row-actions">
                 <button type="button" class="btn btn-secondary btn-sm" data-adm-prefill-email="${escapeHtml(u.email)}">+ Cargar saldo</button>
