@@ -364,6 +364,24 @@
   const walletTxList = document.getElementById("wallet-tx-list");
   const payWalletBox = document.getElementById("pay-wallet-box");
 
+  /* Receipt Modal DOM */
+  const receiptModal = document.getElementById("receipt-modal");
+  const receiptClose = document.getElementById("receipt-close");
+  const rcptOrderCode = document.getElementById("rcpt-order-code");
+  const rcptChecksum = document.getElementById("rcpt-checksum");
+  const rcptEmail = document.getElementById("rcpt-email");
+  const rcptDate = document.getElementById("rcpt-date");
+  const rcptItems = document.getElementById("rcpt-items");
+  const rcptSubtotal = document.getElementById("rcpt-subtotal");
+  const rcptDiscLabel = document.getElementById("rcpt-disc-label");
+  const rcptDiscount = document.getElementById("rcpt-discount");
+  const rcptSpent = document.getElementById("rcpt-spent");
+  const rcptRemaining = document.getElementById("rcpt-remaining");
+  const rcptWaBtn = document.getElementById("rcpt-wa-btn");
+  const rcptCopyBtn = document.getElementById("rcpt-copy-btn");
+  const rcptDoneBtn = document.getElementById("rcpt-done-btn");
+  let lastReceiptText = "";
+
   /* Admin DOM */
   const menuAdminBtn = document.getElementById("menu-admin-btn");
   const dropdownAdminBtn = document.getElementById("dropdown-admin-btn");
@@ -748,6 +766,67 @@
     }
   }
 
+  function openReceiptModal(receipt) {
+    if (!receiptModal) return;
+    const dateStr = new Date().toLocaleString("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    if (rcptOrderCode) rcptOrderCode.textContent = receipt.orderCode;
+    if (rcptChecksum) rcptChecksum.textContent = `#${receipt.checksum}`;
+    if (rcptEmail) rcptEmail.textContent = receipt.email;
+    if (rcptDate) rcptDate.textContent = dateStr;
+    if (rcptSubtotal) rcptSubtotal.textContent = fmtArs(receipt.subtotalArs);
+    if (rcptDiscLabel) rcptDiscLabel.textContent = `Descuento por saldo (${receipt.discountPct}% OFF)`;
+    if (rcptDiscount) rcptDiscount.textContent = `−${fmtArs(receipt.discountArs)}`;
+    if (rcptSpent) rcptSpent.textContent = `−${fmtArs(receipt.spentArs)}`;
+    if (rcptRemaining) rcptRemaining.textContent = fmtArs(receipt.remainingArs);
+
+    if (rcptItems) {
+      rcptItems.innerHTML = receipt.items
+        .map(
+          (it) => `
+            <div class="receipt-item-row">
+              <span>${escapeHtml(it.name)} (${escapeHtml(it.plan)})</span>
+              <strong>${escapeHtml(fmtArs(it.priceArs))}</strong>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    const lines = [
+      `🧾 *Comprobante de Pago — ${BRAND_NAME}*`,
+      `Pedido: *${receipt.orderCode}* (#${receipt.checksum})`,
+      `Correo: ${receipt.email}`,
+      `Fecha: ${dateStr}`,
+      `Medio de pago: Saldo ${BRAND_NAME} (${receipt.discountPct}% OFF)`,
+      "",
+      "Detalle:",
+      ...receipt.items.map((it, i) => `${i + 1}. ${it.name} (${it.plan}) — ${fmtArs(it.priceArs)}`),
+      "",
+      `Subtotal: ${fmtArs(receipt.subtotalArs)}`,
+      `Descuento por saldo: −${fmtArs(receipt.discountArs)}`,
+      `*Saldo gastado:* −${fmtArs(receipt.spentArs)}`,
+      `Saldo restante: ${fmtArs(receipt.remainingArs)}`,
+      "",
+      "¿Me activás los servicios?",
+    ];
+    lastReceiptText = lines.join("\n");
+
+    receiptModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeReceiptModal() {
+    if (receiptModal) receiptModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
   async function handlePayWithWallet() {
     if (!sb || !currentUser) return;
     const btn = document.getElementById("pay-with-wallet-btn");
@@ -757,6 +836,13 @@
     }
     try {
       const cleanItems = sanitizeCombo(state.combo);
+      const itemSnapshot = cleanItems.map((entry) => {
+        const s = getServiceById(entry.id);
+        const p = s.plans[entry.planIndex];
+        return { name: s.name, plan: p.name, priceArs: p.priceArs };
+      });
+      const payerEmail = currentUser.email;
+
       const { data, error } = await sb.rpc("pay_order_with_wallet", {
         p_items: cleanItems,
         p_coupon_code: null,
@@ -765,7 +851,14 @@
         showToast(error.message || "No se pudo completar el pago con saldo.", "info");
         return;
       }
-      walletBalanceArs = Number(data.new_balance_ars) || 0;
+
+      const wDisc = Number(data.wallet_discount_ars) || 0;
+      const wPct = Number(data.wallet_discount_pct) || WALLET_DISCOUNT_PCT;
+      const spent = Number(data.total_ars) || 0;
+      const sub = Number(data.subtotal_ars) || spent + wDisc;
+      const newBal = Number(data.new_balance_ars) || 0;
+
+      walletBalanceArs = newBal;
       state.combo = [];
       appliedCoupon = null;
       couponFeedback = { text: "", variant: "" };
@@ -773,19 +866,26 @@
       saveState();
       renderAll();
       await loadWalletData();
+
       const pm = document.getElementById("payment-modal");
       if (pm) pm.hidden = true;
-      document.body.style.overflow = "";
-      const wDisc = Number(data.wallet_discount_ars) || 0;
-      const wPct = Number(data.wallet_discount_pct) || WALLET_DISCOUNT_PCT;
+
       showToast(
-        wDisc > 0
-          ? `¡Pagado con saldo (${wPct}% OFF)! Ahorraste ${fmtArs(wDisc)}. Pedido ${data.order_code}.`
-          : `¡Pagado con saldo! Pedido ${data.order_code} confirmado.`,
+        `¡Pago confirmado! Se descontaron ${fmtArs(spent)} de tu saldo.`,
         "success"
       );
-      const msg = `${getGreetingPrefix()}¡Ya pagué con mi *Saldo Voltra DS* (${wPct}% OFF)!\nPedido confirmado: *${data.order_code}*${wDisc > 0 ? `\nDescuento por saldo: −${fmtArs(wDisc)}` : ""}\nTotal pagado: *${fmtArs(data.total_ars)}*\n¿Me activás los servicios?`;
-      window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+
+      openReceiptModal({
+        orderCode: data.order_code,
+        checksum: data.checksum || "0000",
+        email: payerEmail,
+        items: itemSnapshot,
+        subtotalArs: sub,
+        discountPct: wPct,
+        discountArs: wDisc,
+        spentArs: spent,
+        remainingArs: newBal,
+      });
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -2238,6 +2338,35 @@
   if (accountTopupBtn) accountTopupBtn.addEventListener("click", openWalletModal);
   if (walletClose) walletClose.addEventListener("click", closeWalletModal);
   if (walletBackBtn) walletBackBtn.addEventListener("click", closeWalletModal);
+  if (receiptClose) receiptClose.addEventListener("click", closeReceiptModal);
+  if (rcptDoneBtn) rcptDoneBtn.addEventListener("click", closeReceiptModal);
+  if (receiptModal) {
+    receiptModal.addEventListener("click", (e) => {
+      if (e.target === receiptModal) closeReceiptModal();
+    });
+  }
+  if (rcptWaBtn) {
+    rcptWaBtn.addEventListener("click", () => {
+      if (!lastReceiptText) return;
+      window.open(buildWhatsAppUrl(lastReceiptText), "_blank", "noopener,noreferrer");
+    });
+  }
+  if (rcptCopyBtn) {
+    rcptCopyBtn.addEventListener("click", async () => {
+      if (!lastReceiptText) return;
+      try {
+        await navigator.clipboard.writeText(lastReceiptText);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = lastReceiptText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast("Comprobante copiado.", "success");
+    });
+  }
   if (walletModal) {
     walletModal.addEventListener("click", (e) => {
       if (e.target === walletModal) closeWalletModal();
@@ -2746,6 +2875,7 @@
       if (!accountModal.hidden) closeAccountModal();
       if (promoModal && !promoModal.hidden) closePromoModal();
       if (walletModal && !walletModal.hidden) closeWalletModal();
+      if (receiptModal && !receiptModal.hidden) closeReceiptModal();
     }
   });
 
