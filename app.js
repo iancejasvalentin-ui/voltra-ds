@@ -380,8 +380,13 @@
   const rcptRemaining = document.getElementById("rcpt-remaining");
   const rcptWaBtn = document.getElementById("rcpt-wa-btn");
   const rcptCopyBtn = document.getElementById("rcpt-copy-btn");
+  const rcptDownloadBtn = document.getElementById("rcpt-download-btn");
   const rcptDoneBtn = document.getElementById("rcpt-done-btn");
+  const rcptHeroSpent = document.getElementById("rcpt-hero-spent");
+  const rcptHeroArs = document.getElementById("rcpt-hero-ars");
+  const rcptHeroDisc = document.getElementById("rcpt-hero-disc");
   let lastReceiptText = "";
+  let lastReceiptData = null;
 
   /* Admin DOM */
   const menuAdminBtn = document.getElementById("menu-admin-btn");
@@ -775,6 +780,207 @@
     }
   }
 
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function buildReceiptPngBlob(receipt) {
+    const items = Array.isArray(receipt.items) ? receipt.items : [];
+    const W = 900;
+    const H = 1040 + Math.max(1, items.length) * 48;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Outer dark app background
+    ctx.fillStyle = "#0b1120";
+    ctx.fillRect(0, 0, W, H);
+
+    const cardX = 56;
+    const cardY = 48;
+    const cardW = W - 112;
+    const cardH = H - 96;
+
+    // White rounded ticket body
+    ctx.save();
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, 36);
+    ctx.clip();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(cardX, cardY, cardW, cardH);
+
+    // Emerald Mercado Pago-style header
+    const headH = 385;
+    const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headH);
+    grad.addColorStop(0, "#00b884");
+    grad.addColorStop(0.55, "#00996e");
+    grad.addColorStop(1, "#065f46");
+    ctx.fillStyle = grad;
+    ctx.fillRect(cardX, cardY, cardW, headH);
+
+    // Brand row
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 28px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("VOLTRA DS  ·  PAGO APROBADO", W / 2, cardY + 62);
+
+    // Checkmark circle
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(W / 2, cardY + 132, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#00996e";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 20, cardY + 132);
+    ctx.lineTo(W / 2 - 5, cardY + 148);
+    ctx.lineTo(W / 2 + 22, cardY + 116);
+    ctx.stroke();
+
+    // Title & date
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 40px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("¡Pago aprobado!", W / 2, cardY + 228);
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.font = "500 22px 'Inter', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(receipt.dateStr || "", W / 2, cardY + 266);
+
+    // Big hero amount
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 62px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`−${formatVmExact(receipt.spentArs)}`, W / 2, cardY + 332);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "700 22px 'Inter', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`${fmtArs(receipt.spentArs)} ARS  ·  ${receipt.discountPct}% OFF con Voltra Monedas`, W / 2, cardY + 368);
+    ctx.restore();
+
+    // Ticket notches
+    ctx.fillStyle = "#0b1120";
+    ctx.beginPath();
+    ctx.arc(cardX, cardY + headH, 18, 0, Math.PI * 2);
+    ctx.arc(cardX + cardW, cardY + headH, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body content helper
+    let y = cardY + headH + 46;
+    const padX = cardX + 46;
+    const rightX = cardX + cardW - 46;
+
+    // From / To card
+    roundRectPath(ctx, padX, y, cardW - 92, 166, 22);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 17px 'Inter', Arial, sans-serif";
+    ctx.fillText("PAGASTE DESDE", padX + 28, y + 36);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 24px 'Inter', Arial, sans-serif";
+    ctx.fillText(`Tu cuenta Voltra Monedas`, padX + 28, y + 66);
+    ctx.fillStyle = "#475569";
+    ctx.font = "500 20px 'Inter', Arial, sans-serif";
+    ctx.fillText(String(receipt.email || "").slice(0, 44), padX + 28, y + 94);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(padX + 28, y + 112);
+    ctx.lineTo(rightX - 28, y + 112);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 17px 'Inter', Arial, sans-serif";
+    ctx.fillText("PAGASTE A", padX + 28, y + 136);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 22px 'Inter', Arial, sans-serif";
+    ctx.fillText("Voltra DS · Servicios Digitales", padX + 146, y + 137);
+    y += 196;
+
+    // Items box
+    const itemsH = 60 + Math.max(1, items.length) * 44;
+    roundRectPath(ctx, padX, y, cardW - 92, itemsH, 22);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 17px 'Inter', Arial, sans-serif";
+    ctx.fillText("SERVICIOS INCLUIDOS", padX + 28, y + 36);
+    let iy = y + 76;
+    items.forEach((it) => {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 21px 'Inter', Arial, sans-serif";
+      const label = `${it.name} (${it.plan})`.slice(0, 38);
+      ctx.fillText(label, padX + 28, iy);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 21px 'Inter', Arial, sans-serif";
+      ctx.fillText(formatVm(it.priceArs), rightX - 28, iy);
+      iy += 44;
+    });
+    y += itemsH + 26;
+
+    // Meta / totals box
+    const metaRows = [
+      ["N° de pedido", receipt.orderCode, "#0f172a"],
+      ["Código de verificación", `#${receipt.checksum}`, "#0f172a"],
+      ["Subtotal", formatVmExact(receipt.subtotalArs), "#334155"],
+      [`Descuento (${receipt.discountPct}% OFF)`, `−${formatVmExact(receipt.discountArs)}`, "#047857"],
+      ["Voltra Monedas gastadas", `−${formatVmExact(receipt.spentArs)}`, "#b91c1c"],
+      ["Monedas restantes", formatVmExact(receipt.remainingArs), "#047857"],
+    ];
+    const metaH = 38 + metaRows.length * 46;
+    roundRectPath(ctx, padX, y, cardW - 92, metaH, 22);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.stroke();
+
+    let my = y + 48;
+    metaRows.forEach(([k, v, color], idx) => {
+      if (idx === 4) {
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(padX + 28, my - 26);
+        ctx.lineTo(rightX - 28, my - 26);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.textAlign = "left";
+      ctx.fillStyle = idx >= 4 ? "#0f172a" : "#64748b";
+      ctx.font = `${idx >= 4 ? "700" : "500"} 21px 'Inter', Arial, sans-serif`;
+      ctx.fillText(k, padX + 28, my);
+      ctx.textAlign = "right";
+      ctx.fillStyle = color;
+      ctx.font = `800 ${idx === 4 ? "26" : "22"}px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif`;
+      ctx.fillText(v, rightX - 28, my);
+      my += 46;
+    });
+
+    // Footer seal
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 18px 'Inter', Arial, sans-serif";
+    ctx.fillText("Comprobante verificado · voltrads.vercel.app", W / 2, cardY + cardH - 32);
+
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
   function openReceiptModal(receipt) {
     if (!receiptModal) return;
     const dateStr = new Date().toLocaleString("es-AR", {
@@ -784,13 +990,17 @@
       hour: "2-digit",
       minute: "2-digit",
     });
+    lastReceiptData = { ...receipt, dateStr };
 
+    if (rcptHeroSpent) rcptHeroSpent.textContent = `−${formatVmExact(receipt.spentArs)}`;
+    if (rcptHeroArs) rcptHeroArs.textContent = `Equivale a ${fmtArs(receipt.spentArs)} ARS`;
+    if (rcptHeroDisc) rcptHeroDisc.textContent = `${receipt.discountPct}% OFF`;
     if (rcptOrderCode) rcptOrderCode.textContent = receipt.orderCode;
     if (rcptChecksum) rcptChecksum.textContent = `#${receipt.checksum}`;
     if (rcptEmail) rcptEmail.textContent = receipt.email;
     if (rcptDate) rcptDate.textContent = dateStr;
     if (rcptSubtotal) rcptSubtotal.textContent = formatVmExact(receipt.subtotalArs);
-    if (rcptDiscLabel) rcptDiscLabel.textContent = `Descuento por monedas (${receipt.discountPct}% OFF)`;
+    if (rcptDiscLabel) rcptDiscLabel.textContent = `Descuento (${receipt.discountPct}% OFF)`;
     if (rcptDiscount) rcptDiscount.textContent = `−${formatVmExact(receipt.discountArs)}`;
     if (rcptSpent) rcptSpent.textContent = `−${formatVmExact(receipt.spentArs)}`;
     if (rcptRemaining) rcptRemaining.textContent = formatVmExact(receipt.remainingArs);
@@ -2369,9 +2579,51 @@
       if (e.target === receiptModal) closeReceiptModal();
     });
   }
+  if (rcptDownloadBtn) {
+    rcptDownloadBtn.addEventListener("click", async () => {
+      if (!lastReceiptData) return;
+      rcptDownloadBtn.disabled = true;
+      rcptDownloadBtn.textContent = "Generando imagen...";
+      try {
+        const blob = await buildReceiptPngBlob(lastReceiptData);
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Comprobante-VoltraDS-${lastReceiptData.orderCode}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast("Comprobante PNG descargado.", "success");
+      } finally {
+        rcptDownloadBtn.disabled = false;
+        rcptDownloadBtn.textContent = "Descargar comprobante (PNG)";
+      }
+    });
+  }
   if (rcptWaBtn) {
-    rcptWaBtn.addEventListener("click", () => {
+    rcptWaBtn.addEventListener("click", async () => {
       if (!lastReceiptText) return;
+      // On mobile browsers that support sharing files, share the actual PNG ticket directly!
+      if (lastReceiptData && navigator.canShare) {
+        try {
+          const blob = await buildReceiptPngBlob(lastReceiptData);
+          if (blob) {
+            const file = new File([blob], `Comprobante-VoltraDS-${lastReceiptData.orderCode}.png`, { type: "image/png" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: `Comprobante Voltra DS ${lastReceiptData.orderCode}`,
+                text: lastReceiptText,
+              });
+              return;
+            }
+          }
+        } catch {
+          // User canceled share or unsupported; fallback to WhatsApp link
+        }
+      }
       window.open(buildWhatsAppUrl(lastReceiptText), "_blank", "noopener,noreferrer");
     });
   }
