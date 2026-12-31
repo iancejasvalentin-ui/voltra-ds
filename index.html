@@ -1284,70 +1284,104 @@
     </div>
   </div>
 
-  <!-- Instant Wallet Payment Receipt Modal -->
+  <!-- Instant Mercado Pago–style Wallet Payment Receipt Modal -->
   <div class="modal-backdrop" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title" hidden>
     <div class="modal-dialog modal-receipt">
       <button type="button" class="modal-close" id="receipt-close" aria-label="Cerrar comprobante">&times;</button>
 
-      <div class="receipt-card" id="receipt-card">
-        <div class="receipt-head">
-          <div class="receipt-check" aria-hidden="true">✓</div>
-          <span class="nx-badge wallet-badge">Descontado de tus Voltra Monedas</span>
-          <h2 id="receipt-modal-title">Comprobante de Pago</h2>
-          <small id="receipt-brand-sub">Voltra DS · Servicios Digitales</small>
-        </div>
-
-        <div class="receipt-meta-grid">
-          <div class="receipt-meta-row">
-            <span>N° de pedido</span>
-            <strong id="rcpt-order-code">VDS-000000</strong>
+      <div class="mp-ticket" id="receipt-card">
+        <div class="mp-ticket-top">
+          <div class="mp-brand-row">
+            <img src="voltra-logo.jpg" alt="" class="mp-brand-logo" />
+            <span>Voltra DS</span>
+            <span class="mp-status-pill">Aprobado</span>
           </div>
-          <div class="receipt-meta-row">
-            <span>Código de verificación</span>
-            <strong id="rcpt-checksum">#0000</strong>
-          </div>
-          <div class="receipt-meta-row">
-            <span>Correo</span>
-            <strong id="rcpt-email">—</strong>
-          </div>
-          <div class="receipt-meta-row">
-            <span>Fecha y hora</span>
-            <strong id="rcpt-date">—</strong>
-          </div>
-          <div class="receipt-meta-row">
-            <span>Medio de pago</span>
-            <strong>🪙 Voltra Monedas (15% OFF)</strong>
+          <div class="mp-check-circle" aria-hidden="true">✓</div>
+          <h2 id="receipt-modal-title">¡Pago aprobado!</h2>
+          <p class="mp-date-line" id="rcpt-date">—</p>
+          <div class="mp-hero-amount" id="rcpt-hero-spent">−0 VM</div>
+          <div class="mp-hero-sub">
+            <span id="rcpt-hero-ars">Equivale a $0 ARS</span>
+            <span class="mp-disc-chip" id="rcpt-hero-disc">15% OFF</span>
           </div>
         </div>
 
-        <div class="receipt-items" id="rcpt-items"></div>
+        <div class="mp-ticket-seam" aria-hidden="true"></div>
 
-        <div class="receipt-totals">
-          <div class="receipt-total-row">
-            <span>Subtotal</span>
-            <span id="rcpt-subtotal">0 VM</span>
+        <div class="mp-ticket-body">
+          <div class="mp-party-block">
+            <div class="mp-party-row">
+              <div class="mp-party-icon mp-icon-from" aria-hidden="true">V</div>
+              <div>
+                <small>Pagaste desde</small>
+                <strong>Tu cuenta Voltra Monedas</strong>
+                <span id="rcpt-email">—</span>
+              </div>
+            </div>
+            <div class="mp-party-line" aria-hidden="true"></div>
+            <div class="mp-party-row">
+              <div class="mp-party-icon mp-icon-to" aria-hidden="true">
+                <img src="voltra-logo.jpg" alt="" />
+              </div>
+              <div>
+                <small>Pagaste a</small>
+                <strong>Voltra DS · Servicios Digitales</strong>
+                <span>voltrads.vercel.app</span>
+              </div>
+            </div>
           </div>
-          <div class="receipt-total-row receipt-disc-row">
-            <span id="rcpt-disc-label">Descuento por monedas (15% OFF)</span>
-            <strong id="rcpt-discount">−0 VM</strong>
+
+          <div class="mp-section">
+            <div class="mp-section-label">Detalle de servicios</div>
+            <div class="receipt-items" id="rcpt-items"></div>
           </div>
-          <div class="receipt-total-row receipt-spent-row">
-            <span>Voltra Monedas gastadas</span>
-            <strong id="rcpt-spent">−0 VM</strong>
+
+          <div class="mp-section mp-meta-list">
+            <div class="receipt-meta-row">
+              <span>N° de pedido</span>
+              <strong id="rcpt-order-code">VDS-000000</strong>
+            </div>
+            <div class="receipt-meta-row">
+              <span>Código de verificación</span>
+              <strong id="rcpt-checksum">#0000</strong>
+            </div>
+            <div class="receipt-meta-row">
+              <span>Medio de pago</span>
+              <strong>🪙 Voltra Monedas</strong>
+            </div>
+            <div class="receipt-meta-row">
+              <span>Subtotal</span>
+              <span id="rcpt-subtotal">0 VM</span>
+            </div>
+            <div class="receipt-meta-row receipt-disc-row">
+              <span id="rcpt-disc-label">Descuento (15% OFF)</span>
+              <strong id="rcpt-discount">−0 VM</strong>
+            </div>
+            <div class="receipt-meta-row mp-spent-line">
+              <span>Voltra Monedas gastadas</span>
+              <strong id="rcpt-spent">−0 VM</strong>
+            </div>
+            <div class="receipt-meta-row mp-remain-line">
+              <span>Monedas restantes</span>
+              <strong id="rcpt-remaining">0 VM</strong>
+            </div>
           </div>
-          <div class="receipt-total-row receipt-remain-row">
-            <span>Monedas restantes</span>
-            <strong id="rcpt-remaining">0 VM</strong>
+
+          <div class="mp-ticket-foot">
+            🔒 Comprobante oficial generado por Voltra DS · Operación verificada
           </div>
         </div>
       </div>
 
       <div class="drawer-actions receipt-actions">
+        <button type="button" class="btn btn-primary btn-full" id="rcpt-download-btn">
+          Descargar comprobante (PNG)
+        </button>
         <button type="button" class="btn btn-whatsapp btn-full" id="rcpt-wa-btn">
-          Enviar comprobante por WhatsApp
+          Compartir comprobante por WhatsApp
         </button>
         <button type="button" class="btn btn-secondary btn-full" id="rcpt-copy-btn">
-          Copiar comprobante
+          Copiar datos
         </button>
         <button type="button" class="btn btn-secondary btn-full" id="rcpt-done-btn">
           Listo
