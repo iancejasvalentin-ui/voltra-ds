@@ -5215,6 +5215,43 @@ body.admin-view #admin {
   color: #6ee7b7;
 }
 
+/* Voltra Monedas (VM) price pills & wallet preset details */
+.vm-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin-top: 0.3rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  color: #fde68a;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sp-vm-line {
+  display: inline-flex;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.wallet-ars-equiv {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.wallet-preset-btn small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .trust-grid {
