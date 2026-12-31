@@ -4999,6 +4999,222 @@ body.admin-view #admin {
   }
 }
 
+/* Payment method chooser & instant wallet receipt modal */
+.pay-methods-head {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0.25rem 0 0.55rem;
+}
+
+.pay-option-card {
+  border-radius: 14px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.06));
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.pay-option-card .pay-wallet-box {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.pay-option-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  color: #fff;
+}
+
+.pay-option-transfer-title {
+  margin-bottom: 0.55rem;
+  font-size: 0.86rem;
+}
+
+.pay-option-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #a7f3d0;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.pay-option-badge-muted {
+  background: rgba(255, 106, 0, 0.18);
+  border-color: rgba(255, 106, 0, 0.45);
+  color: #fed7aa;
+}
+
+.pay-option-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0.65rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pay-option-divider::before,
+.pay-option-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.modal-receipt {
+  max-width: 460px;
+  padding: 1.5rem 1.35rem;
+}
+
+.receipt-card {
+  border-radius: 16px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background:
+    radial-gradient(circle at top center, rgba(16, 185, 129, 0.16), transparent 55%),
+    rgba(8, 12, 22, 0.96);
+  padding: 1.25rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.receipt-head {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.receipt-check {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.6rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: #032018;
+  font-size: 1.65rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+
+.receipt-head h2 {
+  margin: 0.35rem 0 0.15rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.receipt-head small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.receipt-meta-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  padding: 0.82rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  margin-bottom: 0.85rem;
+}
+
+.receipt-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-size: 0.8rem;
+}
+
+.receipt-meta-row span {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.receipt-meta-row strong {
+  color: #fff;
+  text-align: right;
+  word-break: break-all;
+}
+
+.receipt-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed var(--border-strong);
+  margin-bottom: 0.85rem;
+  font-size: 0.8rem;
+}
+
+.receipt-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: var(--text-secondary);
+}
+
+.receipt-item-row strong {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.receipt-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.receipt-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.receipt-disc-row {
+  color: #6ee7b7;
+}
+
+.receipt-spent-row {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-strong);
+  font-size: 1rem;
+  color: #fff;
+}
+
+.receipt-spent-row strong {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  color: #fca5a5;
+}
+
+.receipt-remain-row {
+  font-size: 0.82rem;
+  color: #a7f3d0;
+}
+
+.receipt-remain-row strong {
+  color: #6ee7b7;
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .trust-grid {
