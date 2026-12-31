@@ -1150,7 +1150,22 @@
         <button type="button" class="copy-mini-btn" id="pay-copy-amount">Copiar</button>
       </div>
 
-      <div class="pay-wallet-box" id="pay-wallet-box" hidden></div>
+      <div class="pay-methods-head">Elegí cómo pagar</div>
+
+      <div class="pay-option-card pay-option-wallet">
+        <div class="pay-option-title">
+          <strong>💰 Pagar con Saldo Voltra DS</strong>
+          <span class="pay-option-badge">15% OFF</span>
+        </div>
+        <div class="pay-wallet-box" id="pay-wallet-box"></div>
+      </div>
+
+      <div class="pay-option-divider"><span>o pagá por transferencia</span></div>
+
+      <div class="pay-option-title pay-option-transfer-title">
+        <strong>🏦 Transferencia bancaria / billetera</strong>
+        <span class="pay-option-badge pay-option-badge-muted">0% recargo</span>
+      </div>
 
       <div class="nx-data-card" id="nx-data-card"></div>
 
@@ -1260,6 +1275,78 @@
       <div class="account-orders-section wallet-history-wrap">
         <h4>Últimos movimientos</h4>
         <div id="wallet-tx-list" class="account-orders-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instant Wallet Payment Receipt Modal -->
+  <div class="modal-backdrop" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title" hidden>
+    <div class="modal-dialog modal-receipt">
+      <button type="button" class="modal-close" id="receipt-close" aria-label="Cerrar comprobante">&times;</button>
+
+      <div class="receipt-card" id="receipt-card">
+        <div class="receipt-head">
+          <div class="receipt-check" aria-hidden="true">✓</div>
+          <span class="nx-badge wallet-badge">Pago descontado del saldo</span>
+          <h2 id="receipt-modal-title">Comprobante de Pago</h2>
+          <small id="receipt-brand-sub">Voltra DS · Servicios Digitales</small>
+        </div>
+
+        <div class="receipt-meta-grid">
+          <div class="receipt-meta-row">
+            <span>N° de pedido</span>
+            <strong id="rcpt-order-code">VDS-000000</strong>
+          </div>
+          <div class="receipt-meta-row">
+            <span>Código de verificación</span>
+            <strong id="rcpt-checksum">#0000</strong>
+          </div>
+          <div class="receipt-meta-row">
+            <span>Correo</span>
+            <strong id="rcpt-email">—</strong>
+          </div>
+          <div class="receipt-meta-row">
+            <span>Fecha y hora</span>
+            <strong id="rcpt-date">—</strong>
+          </div>
+          <div class="receipt-meta-row">
+            <span>Medio de pago</span>
+            <strong>Saldo Voltra DS (15% OFF)</strong>
+          </div>
+        </div>
+
+        <div class="receipt-items" id="rcpt-items"></div>
+
+        <div class="receipt-totals">
+          <div class="receipt-total-row">
+            <span>Subtotal</span>
+            <span id="rcpt-subtotal">$0</span>
+          </div>
+          <div class="receipt-total-row receipt-disc-row">
+            <span id="rcpt-disc-label">Descuento por saldo (15% OFF)</span>
+            <strong id="rcpt-discount">−$0</strong>
+          </div>
+          <div class="receipt-total-row receipt-spent-row">
+            <span>Saldo gastado</span>
+            <strong id="rcpt-spent">$0</strong>
+          </div>
+          <div class="receipt-total-row receipt-remain-row">
+            <span>Saldo restante en tu cuenta</span>
+            <strong id="rcpt-remaining">$0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-actions receipt-actions">
+        <button type="button" class="btn btn-whatsapp btn-full" id="rcpt-wa-btn">
+          Enviar comprobante por WhatsApp
+        </button>
+        <button type="button" class="btn btn-secondary btn-full" id="rcpt-copy-btn">
+          Copiar comprobante
+        </button>
+        <button type="button" class="btn btn-secondary btn-full" id="rcpt-done-btn">
+          Listo
+        </button>
       </div>
     </div>
   </div>
