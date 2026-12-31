@@ -118,7 +118,7 @@
         <a href="#comparativa">Comparativa</a>
         <a href="#faq">Preguntas frecuentes</a>
         <button type="button" class="nav-menu-action" id="menu-wallet-btn">
-          💰 Mi Saldo <strong id="menu-wallet-balance">$0</strong>
+          🪙 Voltra Monedas <strong id="menu-wallet-balance">0 VM</strong>
         </button>
         <button type="button" class="nav-menu-action nav-admin-action" id="menu-admin-btn" hidden>
           🛡️ Panel Admin
@@ -166,7 +166,7 @@
               <small id="dropdown-user-email">usuario@voltrads.com</small>
             </div>
             <button type="button" class="dropdown-item" id="open-wallet-btn" role="menuitem">
-              Mi Saldo (<span id="dropdown-wallet-balance">$0</span>)
+              🪙 Voltra Monedas (<span id="dropdown-wallet-balance">0 VM</span>)
             </button>
             <button type="button" class="dropdown-item dropdown-admin-item" id="dropdown-admin-btn" role="menuitem" hidden>
               🛡️ Panel Admin
@@ -417,6 +417,7 @@
             <div class="segmented" role="group" aria-label="Moneda">
               <button type="button" class="seg-btn active" data-currency="ARS">ARS $</button>
               <button type="button" class="seg-btn" data-currency="USD">USD</button>
+              <button type="button" class="seg-btn" data-currency="VM">VM 🪙</button>
             </div>
           </div>
         </div>
@@ -1063,11 +1064,11 @@
 
       <div class="wallet-account-card">
         <div>
-          <small>Saldo disponible en Voltra DS</small>
-          <strong id="account-wallet-balance">$0</strong>
+          <small>Tus Voltra Monedas (1 VM = $1.000)</small>
+          <strong id="account-wallet-balance">0 VM</strong>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="account-topup-btn">
-          + Cargar saldo
+          + Cargar monedas
         </button>
       </div>
 
@@ -1154,7 +1155,7 @@
 
       <div class="pay-option-card pay-option-wallet">
         <div class="pay-option-title">
-          <strong>💰 Pagar con Saldo Voltra DS</strong>
+          <strong>🪙 Pagar con Voltra Monedas</strong>
           <span class="pay-option-badge">15% OFF</span>
         </div>
         <div class="pay-wallet-box" id="pay-wallet-box"></div>
@@ -1188,33 +1189,34 @@
     </div>
   </div>
 
-  <!-- Wallet / Saldo Modal -->
+  <!-- Wallet / Voltra Monedas Modal -->
   <div class="modal-backdrop" id="wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title" hidden>
     <div class="modal-dialog modal-payment">
-      <button type="button" class="modal-close" id="wallet-close" aria-label="Cerrar saldo">&times;</button>
+      <button type="button" class="modal-close" id="wallet-close" aria-label="Cerrar Voltra Monedas">&times;</button>
 
       <div class="pay-header">
-        <span class="nx-badge wallet-badge">Billetera Voltra DS · 15% OFF</span>
-        <h2 id="wallet-modal-title">Tu Saldo</h2>
-        <p>Cargá saldo por transferencia (0% comisión) y llevate <strong>15% OFF</strong> pagando con saldo <em>(no acumulable con cupones)</em>.</p>
+        <span class="nx-badge wallet-badge">1 Voltra Moneda = $1.000 ARS · 15% OFF</span>
+        <h2 id="wallet-modal-title">🪙 Voltra Monedas</h2>
+        <p>Comprá <strong>Voltra Monedas (VM)</strong> por transferencia (0% comisión) y llevate <strong>15% OFF</strong> pagando con tus monedas <em>(no acumulable con cupones)</em>.</p>
       </div>
 
       <div class="wallet-hero-box">
-        <small>Saldo disponible</small>
-        <strong id="wallet-modal-balance">$0</strong>
+        <small>Tus Voltra Monedas disponibles</small>
+        <strong id="wallet-modal-balance">0 VM</strong>
+        <span class="wallet-ars-equiv" id="wallet-modal-ars-equiv">Equivale a $0 ARS</span>
       </div>
 
-      <div class="wallet-presets" role="group" aria-label="Montos rápidos para cargar">
-        <button type="button" class="wallet-preset-btn" data-wallet-amount="5000">$5.000</button>
-        <button type="button" class="wallet-preset-btn active" data-wallet-amount="10000">$10.000</button>
-        <button type="button" class="wallet-preset-btn" data-wallet-amount="15000">$15.000</button>
-        <button type="button" class="wallet-preset-btn" data-wallet-amount="25000">$25.000</button>
-        <button type="button" class="wallet-preset-btn" data-wallet-amount="50000">$50.000</button>
+      <div class="wallet-presets" role="group" aria-label="Packs rápidos de Voltra Monedas">
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="5000">5 VM<small>$5.000</small></button>
+        <button type="button" class="wallet-preset-btn active" data-wallet-amount="10000">10 VM<small>$10.000</small></button>
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="15000">15 VM<small>$15.000</small></button>
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="25000">25 VM<small>$25.000</small></button>
+        <button type="button" class="wallet-preset-btn" data-wallet-amount="50000">50 VM<small>$50.000</small></button>
       </div>
 
       <div class="form-field wallet-custom-field">
-        <label for="wallet-amount-input">Monto a cargar (ARS · mín. $1.000)</label>
-        <input type="number" id="wallet-amount-input" min="1000" max="1000000" step="500" value="10000" inputmode="numeric" />
+        <label for="wallet-amount-input">Cantidad de Voltra Monedas (1 VM = $1.000 · mín. 1 VM)</label>
+        <input type="number" id="wallet-amount-input" min="1" max="1000" step="1" value="10" inputmode="numeric" />
       </div>
 
       <div class="pay-total-bar">
@@ -1287,7 +1289,7 @@
       <div class="receipt-card" id="receipt-card">
         <div class="receipt-head">
           <div class="receipt-check" aria-hidden="true">✓</div>
-          <span class="nx-badge wallet-badge">Pago descontado del saldo</span>
+          <span class="nx-badge wallet-badge">Descontado de tus Voltra Monedas</span>
           <h2 id="receipt-modal-title">Comprobante de Pago</h2>
           <small id="receipt-brand-sub">Voltra DS · Servicios Digitales</small>
         </div>
@@ -1311,7 +1313,7 @@
           </div>
           <div class="receipt-meta-row">
             <span>Medio de pago</span>
-            <strong>Saldo Voltra DS (15% OFF)</strong>
+            <strong>🪙 Voltra Monedas (15% OFF)</strong>
           </div>
         </div>
 
@@ -1320,19 +1322,19 @@
         <div class="receipt-totals">
           <div class="receipt-total-row">
             <span>Subtotal</span>
-            <span id="rcpt-subtotal">$0</span>
+            <span id="rcpt-subtotal">0 VM</span>
           </div>
           <div class="receipt-total-row receipt-disc-row">
-            <span id="rcpt-disc-label">Descuento por saldo (15% OFF)</span>
-            <strong id="rcpt-discount">−$0</strong>
+            <span id="rcpt-disc-label">Descuento por monedas (15% OFF)</span>
+            <strong id="rcpt-discount">−0 VM</strong>
           </div>
           <div class="receipt-total-row receipt-spent-row">
-            <span>Saldo gastado</span>
-            <strong id="rcpt-spent">$0</strong>
+            <span>Voltra Monedas gastadas</span>
+            <strong id="rcpt-spent">−0 VM</strong>
           </div>
           <div class="receipt-total-row receipt-remain-row">
-            <span>Saldo restante en tu cuenta</span>
-            <strong id="rcpt-remaining">$0</strong>
+            <span>Monedas restantes</span>
+            <strong id="rcpt-remaining">0 VM</strong>
           </div>
         </div>
       </div>
