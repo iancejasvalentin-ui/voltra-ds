@@ -156,6 +156,10 @@
 
         <!-- User Pill (logged in) -->
         <div class="user-menu-wrap" id="user-menu-wrap" hidden>
+          <button type="button" class="wallet-chip-btn" id="header-wallet-btn" aria-label="Ver y cargar mis Voltra Monedas">
+            <span aria-hidden="true">🪙</span>
+            <strong id="header-wallet-balance">0 VM</strong>
+          </button>
           <button type="button" class="user-pill" id="user-menu-btn" aria-haspopup="true" aria-expanded="false">
             <span class="user-avatar" id="user-avatar">V</span>
             <span class="user-name-label" id="user-name-label">Usuario</span>
@@ -416,7 +420,6 @@
           <div class="pricing-controls" aria-label="Opciones de visualización de precios">
             <div class="segmented" role="group" aria-label="Moneda">
               <button type="button" class="seg-btn active" data-currency="ARS">ARS $</button>
-              <button type="button" class="seg-btn" data-currency="USD">USD</button>
               <button type="button" class="seg-btn" data-currency="VM">VM 🪙</button>
             </div>
           </div>
