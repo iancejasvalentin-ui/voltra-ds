@@ -204,7 +204,9 @@
     cardNoteEl.textContent = cfg.cardNote || "";
     cardNoteEl.hidden = !cfg.cardNote;
 
-    if (window.VoltraWallet && typeof window.VoltraWallet.refreshPaymentBox === "function") {
+    if (window.VoltraWallet && typeof window.VoltraWallet.syncAndRefresh === "function") {
+      window.VoltraWallet.syncAndRefresh();
+    } else if (window.VoltraWallet && typeof window.VoltraWallet.refreshPaymentBox === "function") {
       window.VoltraWallet.refreshPaymentBox();
     }
   }
