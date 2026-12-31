@@ -726,7 +726,8 @@
     }
 
     payWalletBox.hidden = false;
-    const canPayWithWallet = retailItems.length > 0 && wholesaleItems.length === 0 && walletFinalTotal > 0 && walletBalanceArs >= walletFinalTotal;
+    const hasAnyItems = retailItems.length > 0 || wholesaleItems.length > 0;
+    const canPayWithWallet = hasAnyItems && walletFinalTotal > 0 && walletBalanceArs >= walletFinalTotal;
     if (canPayWithWallet) {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
@@ -740,12 +741,13 @@
       `;
       const btn = document.getElementById("pay-with-wallet-btn");
       if (btn) btn.addEventListener("click", handlePayWithWallet);
-    } else if (wholesaleItems.length > 0) {
+    } else if (!hasAnyItems) {
       payWalletBox.innerHTML = `
         <div class="pay-wallet-row">
-          <span>Tu saldo: <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong></span>
-          <small style="color:var(--text-muted);">Mayorista por transferencia</small>
+          <span>Tu saldo disponible</span>
+          <strong>${escapeHtml(fmtArs(walletBalanceArs))}</strong>
         </div>
+        <small style="color:var(--text-muted);font-size:0.74rem;">Sumá servicios a tu carrito para pagar con tu saldo y obtener ${WALLET_DISCOUNT_PCT}% OFF.</small>
       `;
     } else {
       payWalletBox.innerHTML = `
@@ -836,16 +838,26 @@
     }
     try {
       const cleanItems = sanitizeCombo(state.combo);
-      const itemSnapshot = cleanItems.map((entry) => {
-        const s = getServiceById(entry.id);
-        const p = s.plans[entry.planIndex];
-        return { name: s.name, plan: p.name, priceArs: p.priceArs };
-      });
+      const wholesaleItems = getWholesaleItems();
+      const itemSnapshot = [
+        ...cleanItems.map((entry) => {
+          const s = getServiceById(entry.id);
+          const p = s.plans[entry.planIndex];
+          return { name: s.name, plan: p.name, priceArs: p.priceArs };
+        }),
+        ...wholesaleItems.map((entry) => {
+          const s = getServiceById(entry.id);
+          const p = s.plans[Math.min(entry.planIndex, s.plans.length - 1)];
+          const unitW = typeof p.resellerPriceArs === "number" ? p.resellerPriceArs : p.priceArs;
+          return { name: `${s.name} (Mayorista)`, plan: `${p.name} × ${entry.qty} u.`, priceArs: unitW * entry.qty };
+        }),
+      ];
       const payerEmail = currentUser.email;
 
       const { data, error } = await sb.rpc("pay_order_with_wallet", {
         p_items: cleanItems,
         p_coupon_code: null,
+        p_wholesale: wholesaleItems,
       });
       if (error) {
         showToast(error.message || "No se pudo completar el pago con saldo.", "info");
@@ -860,6 +872,9 @@
 
       walletBalanceArs = newBal;
       state.combo = [];
+      if (window.VoltraReseller && typeof window.VoltraReseller.clear === "function") {
+        window.VoltraReseller.clear();
+      }
       appliedCoupon = null;
       couponFeedback = { text: "", variant: "" };
       couponInputs.forEach((inp) => { inp.value = ""; });
@@ -896,6 +911,10 @@
 
   window.VoltraWallet = {
     refreshPaymentBox: renderPaymentWalletBox,
+    syncAndRefresh: () => {
+      renderPaymentWalletBox();
+      loadWalletData();
+    },
     openModal: openWalletModal,
   };
 
